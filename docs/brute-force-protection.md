@@ -15,11 +15,17 @@ Nauthilus implements brute force protection to prevent attackers from guessing u
 
 The brute force protection system works as follows:
 
-1. Nauthilus tracks failed authentication attempts by IP address.
-2. When the number of failed attempts exceeds a configured threshold within a specified time period, the IP address is blocked.
+1. Nauthilus tracks failed authentication attempts by IP address. Only passwords the backend rejected count; requests
+   rejected before their credentials were checked, for example behind an active ban, count only when
+   `brute_force.learning` lists the rejecting control.
+2. When a counted failure exceeds a configured threshold within a specified time period, the network of the IP address
+   is blocked for the bucket's `ban_time`. See [Counting and Bans](configuration/brute-force.md#counting-and-bans).
 3. Blocked IP addresses are stored in Redis with information about which brute force rule triggered the block.
 4. User accounts that have been affected by brute force attempts are also tracked in Redis. Since 4.1.0 these entries
    age out per account; see [Affected Accounts](configuration/brute-force.md#affected-accounts).
+5. Optionally, logins that authenticated successfully from the same network before can pass an active ban to their
+   credential check within daily failure budgets; see
+   [Account-Affinity Pass-Through](configuration/brute-force.md#account-affinity-pass-through).
 
 Only authentication decisions are counted. A backend that could not decide, for example because LDAP timed out or the
 authority was unavailable, produces a temporary failure that never increments the buckets. A user who repeats the same
@@ -103,7 +109,9 @@ This will:
 3. Remove all brute force rules for those IP addresses
 4. Remove the user's password history
 5. Remove the user from the affected accounts list
-6. Remove the user from the cache
+6. Remove the known networks and the pass-through budget of the
+   [account-affinity pass-through](configuration/brute-force.md#account-affinity-pass-through)
+7. Remove the user from the cache
 
 If the stored account mappings cannot be read, the flush stops before removing anything and answers HTTP 503
 `Account mapping lookup failed`; retry later.

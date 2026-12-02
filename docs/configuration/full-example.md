@@ -540,6 +540,16 @@ auth:
       adaptive_toleration: false
       pw_history_for_known_accounts: false
 
+      # Opt-in pass-through of active bans for logins that authenticated
+      # successfully from the same network before.
+      affinity:
+        enabled: false
+        retention: 1080h            # 45 days
+        ipv4_cidr: 24
+        ipv6_cidr: 56
+        login_failure_budget: 3     # distinct wrong passwords per username and 24h
+        network_failure_budget: 10  # wrong passwords per known network and 24h
+
     lua:
       hooks: []
 

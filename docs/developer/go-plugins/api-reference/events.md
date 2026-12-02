@@ -193,7 +193,7 @@ kinds for queue space. Bans created before a sink was registered have no activat
 | `BanActive` | The request hit an existing ban; always true on `ban_hit`. |
 | `ClaimedUsername` | Login name as entered, on volume kinds only. It is a claim, not an identity. |
 | `Account`, `AccountKnown` | Resolved account on volume kinds, when known. |
-| `CountSource` | Decision point that applied an increment: `backend_failure`, `pre_auth_reject`, `protected_endpoint`, or `policy_update` (optionally `policy_update:<feature>` for a Policy `authn/brute_force_update` effect). |
+| `CountSource` | Decision point that applied an increment: `backend_failure`, or `policy_update` (optionally `policy_update:<feature>` for a Policy `authn/brute_force_update` effect). Earlier releases also reported `pre_auth_reject` and `protected_endpoint`. |
 | `HitSource` | On `ban_hit`: `redis` (`BruteForceHitRedis`), `l1` (`BruteForceHitL1`, the short-lived in-process decision cache), or `activation_race` (`BruteForceHitActivationRace`, the request lost the ban-creation race). |
 | `StoredRule` | Rule name stored in the ban key. |
 | `ExpiresAt` | On `ban_activated`: activation time plus the rule's ban time. |

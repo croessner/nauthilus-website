@@ -35,6 +35,12 @@ auth:
 - `auth.controls.brute_force.affected_accounts.retention`
 - `auth.controls.brute_force.affected_accounts.cleanup_enabled`
 - `auth.controls.brute_force.pw_history_for_known_accounts`
+- `auth.controls.brute_force.affinity.enabled`
+- `auth.controls.brute_force.affinity.retention`
+- `auth.controls.brute_force.affinity.ipv4_cidr`
+- `auth.controls.brute_force.affinity.ipv6_cidr`
+- `auth.controls.brute_force.affinity.login_failure_budget`
+- `auth.controls.brute_force.affinity.network_failure_budget`
 
 ## Example
 
@@ -62,7 +68,6 @@ auth:
       learning:
         - rbl
         - relay_domains
-        - brute_force
         - lua
       tolerate_percent: 20
       tolerate_ttl: 48h
@@ -78,7 +83,115 @@ auth:
         retention: 24h
         cleanup_enabled: true
       pw_history_for_known_accounts: true
+      affinity:
+        enabled: true
 ```
+
+## Counting and Bans
+
+Only credential evidence counts into the buckets and the [repeating-wrong-password](#repeating-wrong-passwords) window:
+
+- A password the backend rejected is counted.
+- A password the backend accepted is never counted, also when a later rule denies the request.
+- A request rejected before its credentials were checked, for example behind an active ban, by `rbl`, by
+  `relay_domains`, or by a Lua environment control, is counted only when `learning` lists the rejecting control. For
+  requests that hit an active ban the control is `brute_force`. With learning, the repeating-wrong-password window
+  damps a client that keeps retrying one password.
+
+The counted failure that leaves a bucket over its limit writes the ban of the bucket's network, unless the request
+already hit a ban or [toleration](#toleration) applies. A ban is never extended. `ban_time` (default `8h`) bounds the
+ban, not the counting window `period`.
+
+When a ban expires while the window still holds the counted failures, the network is verified again:
+
+- A request that meets a bucket over its limit while no ban is active gets its credentials checked. A correct password
+  passes.
+- The next verified failure re-activates the ban at once.
+- One verification lease per network keeps a single credential check in flight. The lease lasts at most five seconds
+  and is released when the request ends, so a backend check slower than five seconds lets the next request in. A burst
+  of parallel guesses after an expiry therefore gets one verified guess before the ban returns.
+- The other requests of the network are rejected, but they met no ban and were not verified: they write no ban, no
+  ban-hit event, no L1 block, no affected account, and no password history, and they are not counted, even with
+  `brute_force` learning. Busy shared addresses therefore still see some rejections while their bucket stays full.
+
+The brute-force flush of an address also removes its verification lease.
+
+:::warning Behavior change
+
+Earlier releases counted every request that hit an active ban and recorded its unverified password in the
+repeating-wrong-password window. Rejected retries kept a ban alive on their own, so innocent users behind a shared
+address kept their network banned, and their logs showed `rwp=true` for passwords that were never checked. Requests
+behind a ban are now neither counted nor recorded unless `learning` lists `brute_force`. Remove `brute_force` from
+`learning` if blocked retries should no longer extend bans.
+
+Earlier releases also wrote a ban on the next request that met a bucket over its limit, before its credentials were
+checked. The counted failure now writes the ban itself, and a ban that expired on a still-full bucket returns only after
+a verified failure.
+
+:::
+
+## Account-Affinity Pass-Through
+
+A ban on a shared or reassigned address also blocks users who never guessed a password: neighbors behind carrier-grade
+NAT, office networks, or the next customer who receives a dynamic address. The optional affinity pass-through lets a
+login through an active ban to its credential check when the same login authenticated successfully from the same
+network before. Every other request stays blocked without a credential check, so the ban gives an attacker no password
+oracle for logins that never succeeded from the attacker's network.
+
+```yaml
+auth:
+  controls:
+    brute_force:
+      affinity:
+        enabled: true
+        retention: 1080h
+        ipv4_cidr: 24
+        ipv6_cidr: 56
+        login_failure_budget: 3
+        network_failure_budget: 10
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `affinity.enabled` | `false` | Enables the pass-through. |
+| `affinity.retention` | `1080h` (45 days) | How long a verified success keeps a network known for its login, `24h` to `8760h`. |
+| `affinity.ipv4_cidr` | `24` | IPv4 prefix length of a known network, `8` to `32`. |
+| `affinity.ipv6_cidr` | `56` | IPv6 prefix length of a known network, `16` to `128`. |
+| `affinity.login_failure_budget` | `3` | Distinct wrong passwords per username and 24 hours through a ban, `1` to `100`. |
+| `affinity.network_failure_budget` | `10` | Wrong passwords per known client network and 24 hours through bans, `1` to `10000`. |
+
+- **Recording:** a verified password success of a regular login stores its client network for the login (username,
+  protocol, and OIDC client), at most 20 networks per login with the oldest dropped first. Each instance writes a login
+  and network at most once per hour. Cached positive results, master-user, no-auth, and list-accounts requests do not
+  record.
+- **Admission:** a request that hits an active ban is admitted to its credential check when its network is known for
+  the login and one unit of both budgets can be reserved. The login budget counts per username across protocols and
+  OIDC clients, the network budget per known network of the client. A client retrying one password reuses its unit.
+  Because the network budget follows the client's known network (`ipv4_cidr` / `ipv6_cidr`) and not the banned bucket
+  network, a ban on a /16 is spread over many /24 budgets, while all /32 bans inside one /24 share one budget.
+- **Settlement:** a wrong password verified through the pass-through uses up its units and counts as a normal failure;
+  a used unit lasts 24 hours after the latest failure with that password. A success, a temporary failure, or a request
+  that never reached the backend returns its units. Parallel requests cannot exceed the budgets, and an administrative
+  flush is never undone by a request that was still in flight.
+- **Side effects:** an admitted request skips the ban-hit side effects (affected account, blocked password hash, L1
+  block, brute-force environment name). The ban-hit diagnostic event still records that it met the ban, and so does
+  `bruteforce_rejected_total` when the ban was read from Redis (an L1 cache hit does not increment it).
+- **Visibility:** the Policy attribute `auth.brute_force.pass_through`, the log field `bf_affinity` with the decision,
+  and `bruteforce_affinity_decisions_total{verdict}` (see [Metrics](metrics.md#brute-force-metrics)). See
+  [Policy Attributes](#policy-attributes) for how admitted requests appear to custom rules.
+- **Errors:** when the affinity state cannot be read or reserved, the request stays blocked. A crash or a Redis error
+  between admission and settlement can leave a held unit until the 24-hour window ends; clients cannot cause this.
+- **Flush:** the user cache flush deletes the known networks of every login identity of the flushed username and its
+  login budget, so a network that an attacker authenticated from after a compromise stops passing bans. Aliases that
+  map to the same account are cleared only when they are flushed themselves. Because each instance writes a known
+  network at most once per hour, an instance can record a network of the flushed login again up to an hour later. The
+  brute-force flush of an address deletes its network budget.
+
+Known limits: a new login, or a login right after a provider change, has no known network yet. The timing of a backend
+round trip versus an immediate reject reveals which logins have affinity on a shared address. A neighbor on the same
+network can spend a login's budget, and anyone with a few known logins can spend the network budget and switch the
+pass-through off for all neighbors for the rest of the day; both leave users no worse off than without the
+pass-through. Admitted traffic reaches the backend and its own lockout counters.
 
 ## Toleration
 
@@ -168,6 +281,10 @@ with a stale stored password, from filling the buckets. It works per account and
   first failure for a known account. Distinct wrong passwords are never free guesses.
 - The classification and the recording of a failed hash are one atomic Redis operation, so concurrent requests cannot
   exempt a distinct failure.
+- Only a password the backend rejected is recorded. An unverified password is recorded and counted only when
+  `learning` lists the rejecting control, and a password the backend accepted is never recorded; see
+  [Counting and Bans](#counting-and-bans). Skipped updates show up as
+  `bruteforce_rwp_decisions_total{verdict="skipped_unverified"}` and `{verdict="skipped_authenticated"}`.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -218,6 +335,9 @@ pipelines instead of sequential round trips:
 - The affected account is written with one pipeline, and on the blocked path the failed password hash with another.
 - The management listing reads the password-history IPs of the listed accounts in bounded pipelines of at most 256
   accounts per round trip.
+- With the [affinity pass-through](#account-affinity-pass-through), a request that hits an active ban additionally
+  reads the known networks of its login and reserves its budget units; requests that do not hit a ban pay nothing for
+  it.
 
 `bruteforce_redis_roundtrips_total` counts every pipeline with its `kind` label:
 
@@ -365,6 +485,11 @@ Global brute-force policy attributes also include toleration facts:
 Use these when a policy needs to distinguish "bucket pressure exists" from "the request was tolerated by reputation".
 See [Toleration](#toleration) for the counting rules.
 
+`auth.brute_force.pass_through` is true when the [affinity pass-through](#account-affinity-pass-through) admitted the
+request through an active ban to its credential check. For such a request `auth.brute_force.triggered` is false, while
+the bucket facts and `auth.brute_force.repeating` still describe the banned network. A custom rule that denies on
+`repeating` therefore also denies admitted requests; deny on `triggered` instead.
+
 Normalized bucket identifiers must be unique. If two bucket names normalize to the same policy segment, the policy snapshot fails validation. For the full attribute list and YAML examples, see [Auth Policy Reference](auth-policy.md) and [Auth Policy Configuration Guide](../guides/auth-policy-configuration.md).
 
 ## Policy-Owned Side Effects
@@ -373,8 +498,9 @@ Normalized bucket identifiers must be unique. If two bucket names normalize to t
 decision.
 
 The built-in `authn/standard_auth` brute-force reject selects the effect `authn/brute_force_update`, which updates the
-brute-force state without dispatching Lua actions. A custom rule that replaces the built-in reject selects the same
-effect for parity:
+brute-force state without dispatching Lua actions. The request behind the ban was never verified, so the update counts
+it only when `learning` lists `brute_force`; see [Counting and Bans](#counting-and-bans). A custom rule that replaces
+the built-in reject selects the same effect for parity:
 
 ```yaml
 then:

@@ -35,12 +35,15 @@ auth:
 - `auth.controls.brute_force.affected_accounts.retention`
 - `auth.controls.brute_force.affected_accounts.cleanup_enabled`
 - `auth.controls.brute_force.pw_history_for_known_accounts`
+- `auth.controls.brute_force.verification_lease_ttl`
 - `auth.controls.brute_force.affinity.enabled`
 - `auth.controls.brute_force.affinity.retention`
-- `auth.controls.brute_force.affinity.ipv4_cidr`
-- `auth.controls.brute_force.affinity.ipv6_cidr`
+- `auth.controls.brute_force.affinity.budget_window`
+- `auth.controls.brute_force.affinity.record_interval`
+- `auth.controls.brute_force.affinity.max_known_networks`
 - `auth.controls.brute_force.affinity.login_failure_budget`
 - `auth.controls.brute_force.affinity.network_failure_budget`
+- `auth.controls.brute_force.affinity.facts`
 
 ## Example
 
@@ -107,8 +110,9 @@ When a ban expires while the window still holds the counted failures, the networ
 - A request that meets a bucket over its limit while no ban is active gets its credentials checked. A correct password
   passes.
 - The next verified failure re-activates the ban at once.
-- One verification lease per network keeps a single credential check in flight. The lease lasts at most five seconds
-  and is released when the request ends, so a backend check slower than five seconds lets the next request in. A burst
+- One verification lease per network keeps a single credential check in flight. The lease lasts at most
+  `verification_lease_ttl` (default `5s`, `1s` to `60s`) and is released when the request ends, so a backend check
+  slower than the lease lets the next request in. A burst
   of parallel guesses after an expiry therefore gets one verified guess before the ban returns.
 - The other requests of the network are rejected, but they met no ban and were not verified: they write no ban, no
   ban-hit event, no L1 block, no affected account, and no password history, and they are not counted, even with
@@ -132,21 +136,79 @@ a verified failure.
 
 ## Account-Affinity Pass-Through
 
-A ban on a shared or reassigned address also blocks users who never guessed a password: neighbors behind carrier-grade
-NAT, office networks, or the next customer who receives a dynamic address. The optional affinity pass-through lets a
-login through an active ban to its credential check when the same login authenticated successfully from the same
-network before. Every other request stays blocked without a credential check, so the ban gives an attacker no password
-oracle for logins that never succeeded from the attacker's network.
+Available since 4.2.3, off by default.
+
+### The idea behind it
+
+A ban is a statement about a **network**: too many wrong passwords came from here. It says nothing about any single
+user. On a shared or reassigned address the ban also hits people who never guessed a password: neighbors behind
+carrier-grade NAT, colleagues behind an office gateway, mobile users who share a carrier's egress, or the next customer
+who receives a dynamic address. Without more evidence Nauthilus has only two bad choices: keep the ban and lock out
+innocent users, or tolerate the network and let the attacker keep guessing.
+
+The affinity pass-through adds a second piece of evidence: the **history of the login itself**. A login that has
+already proven its password from this network is most likely its owner coming back. An attacker who works through a
+list of accounts from a fresh network has no such history for the logins they attack. At an active ban the question
+therefore changes from
+
+> Is this network banned?
+
+to
+
+> Is this network banned, and has *this login* authenticated successfully *from here* before?
+
+Four rules keep this safe:
+
+1. **Earned trust only buys a password check, never a login.** An admitted request still needs the correct password. A
+   wrong one is counted like any other failure.
+2. **Everyone without history stays blocked without a credential check.** For every login that never succeeded from
+   the attacker's network, the ban works exactly as before, so it gives no password oracle.
+3. **Budgets bound the worst case.** If an attacker shares a network with a victim, the attacker can try at most
+   `login_failure_budget` distinct passwords per login and at most `network_failure_budget` passwords across all
+   logins of that network per `budget_window`. Then the pass-through closes and the ban applies to everyone again.
+4. **Failing closed is the fallback.** A store error, an exhausted budget, or an undecidable state keeps the request
+   blocked. An attacker who spends the budgets only switches the pass-through off, which leaves users no worse off than
+   without it.
+
+### How a request moves through it
+
+1. **Learning.** After a verified password success of a regular login, Nauthilus stores the client's network for that
+   login (username, protocol, and OIDC client), and, with [affinity facts](#fact-keyed-affinity), the values of the
+   configured facts. A known network or value stays known for `retention` after the latest success. Cached positive
+   results, master-user, no-auth, and list-accounts requests learn nothing.
+2. **Ban hit.** A request from a banned network is checked against the known networks of its login. Unknown network
+   and no known fact values: rejected at once, as without the pass-through.
+3. **Admission.** Known network: Nauthilus reserves one unit of the login budget and one unit of the network budget.
+   Both reserved: the request goes on to its credential check. A budget is exhausted: rejected.
+4. **Settlement.** When the request ends, a verified wrong password uses up its units and counts as a normal failure.
+   A success, a temporary failure, or a request that never reached the backend returns its units.
+
+Example: Alice signed in successfully from `203.0.113.17`, so `203.0.113.0/24` is known for her IMAP login. Days later
+an attacker behind the same carrier-grade NAT gets the address banned.
+
+- Alice's mail client reconnects: banned, but her network is known and the budgets have room, so her password is
+  checked and she is signed in.
+- Bob never signed in from there: rejected without a credential check, as before.
+- The attacker guesses Alice's password: each distinct wrong password uses one of her three login units and one of the
+  network's ten units. After the third, Alice's pass-through is closed for the rest of the window and the ban applies
+  to her too. The attacker got three guesses instead of none, and nobody else's account got a guess.
+
+### Configuration
 
 ```yaml
 auth:
   controls:
     brute_force:
+      verification_lease_ttl: 5s
+      ip_scoping:
+        affinity_ipv4_cidr: 24
+        affinity_ipv6_cidr: 56
       affinity:
         enabled: true
         retention: 1080h
-        ipv4_cidr: 24
-        ipv6_cidr: 56
+        budget_window: 24h
+        record_interval: 1h
+        max_known_networks: 20
         login_failure_budget: 3
         network_failure_budget: 10
 ```
@@ -154,44 +216,157 @@ auth:
 | Key | Default | Meaning |
 |---|---|---|
 | `affinity.enabled` | `false` | Enables the pass-through. |
-| `affinity.retention` | `1080h` (45 days) | How long a verified success keeps a network known for its login, `24h` to `8760h`. |
-| `affinity.ipv4_cidr` | `24` | IPv4 prefix length of a known network, `8` to `32`. |
-| `affinity.ipv6_cidr` | `56` | IPv6 prefix length of a known network, `16` to `128`. |
-| `affinity.login_failure_budget` | `3` | Distinct wrong passwords per username and 24 hours through a ban, `1` to `100`. |
-| `affinity.network_failure_budget` | `10` | Wrong passwords per known client network and 24 hours through bans, `1` to `10000`. |
+| `affinity.retention` | `1080h` (45 days) | How long a verified success keeps a network or fact value known, `24h` to `8760h`. |
+| `affinity.budget_window` | `24h` | Sliding window of every failure budget, `1h` to `720h`. |
+| `affinity.record_interval` | `1h` | Per-instance write throttle per login and network or value, `1m` to `24h`. |
+| `affinity.max_known_networks` | `20` | Known networks per login; the oldest is dropped first, `1` to `1000`. |
+| `affinity.login_failure_budget` | `3` | Distinct wrong passwords per username and window through bans, `1` to `100`. |
+| `affinity.network_failure_budget` | `10` | Wrong passwords per known client network and window through bans, `1` to `10000`. |
+| `affinity.facts[]` | none | Optional [fact-keyed affinity](#fact-keyed-affinity). |
+| `ip_scoping.affinity_ipv4_cidr` | `24` | IPv4 prefix length of a known network, `8` to `32`. |
+| `ip_scoping.affinity_ipv6_cidr` | `56` | IPv6 prefix length of a known network, `16` to `128`. |
 
-- **Recording:** a verified password success of a regular login stores its client network for the login (username,
-  protocol, and OIDC client), at most 20 networks per login with the oldest dropped first. Each instance writes a login
-  and network at most once per hour. Cached positive results, master-user, no-auth, and list-accounts requests do not
-  record.
-- **Admission:** a request that hits an active ban is admitted to its credential check when its network is known for
-  the login and one unit of both budgets can be reserved. The login budget counts per username across protocols and
-  OIDC clients, the network budget per known network of the client. A client retrying one password reuses its unit.
-  Because the network budget follows the client's known network (`ipv4_cidr` / `ipv6_cidr`) and not the banned bucket
-  network, a ban on a /16 is spread over many /24 budgets, while all /32 bans inside one /24 share one budget.
-- **Settlement:** a wrong password verified through the pass-through uses up its units and counts as a normal failure;
-  a used unit lasts 24 hours after the latest failure with that password. A success, a temporary failure, or a request
-  that never reached the backend returns its units. Parallel requests cannot exceed the budgets, and an administrative
-  flush is never undone by a request that was still in flight.
-- **Side effects:** an admitted request skips the ban-hit side effects (affected account, blocked password hash, L1
-  block, brute-force environment name). The ban-hit diagnostic event still records that it met the ban, and so does
-  `bruteforce_rejected_total` when the ban was read from Redis (an L1 cache hit does not increment it).
-- **Visibility:** the Policy attribute `auth.brute_force.pass_through`, the log field `bf_affinity` with the decision,
-  and `bruteforce_affinity_decisions_total{verdict}` (see [Metrics](metrics.md#brute-force-metrics)). See
-  [Policy Attributes](#policy-attributes) for how admitted requests appear to custom rules.
+The known-network prefixes live in `ip_scoping` next to the other scope contexts, so the Lua
+`scoped_ip("affinity", ip)` helper and the native plugin helper return the same network the affinity stores.
+
+Choosing values:
+
+- **`retention`** should outlast your longest bucket `period`, so that a user who signs in only now and then is still
+  known when a long ban hits. It must be at least `24h`, the longest `record_interval`.
+- **The prefixes** decide what "the same place" means. A /24 (IPv4) and a /56 (IPv6, a typical customer delegation)
+  survive most address changes within one connection without merging unrelated customers. Narrower prefixes are
+  stricter but forget users on every reconnect.
+- **`login_failure_budget`** is how many guesses you give an attacker who shares the network with a known user. Keep it
+  small; it only needs to absorb the typos of the real user.
+- **`network_failure_budget`** caps what all logins of one network together may try. Because it follows the client's
+  known network and not the banned bucket network, a ban on a /16 is spread over many /24 budgets, while all /32 bans
+  inside one /24 share one budget.
+- **`record_interval`** trades Redis writes for freshness. After a user flush an instance may re-record a known network
+  up to one interval later.
+
+The login budget counts per username across protocols and OIDC clients, so a person's budget is not multiplied by the
+number of their clients. A client retrying one password reuses its unit.
+
+### Fact-keyed affinity
+
+A network is often too narrow. Mobile users and dynamic DSL customers change their /24 on every reconnect, so their new
+network is unknown when a ban hits it. What usually stays the same is their **provider**, the autonomous system (ASN).
+`affinity.facts` lets a login pass a ban when it authenticated before with the same value of a fact, for example
+`plugin.geoip.asn` from the [GeoIP plugin](../developer/go-plugins/reference-plugins/geoip.md).
+
+```yaml
+auth:
+  controls:
+    brute_force:
+      affinity:
+        enabled: true
+        facts:
+          - fact: plugin.geoip.asn
+            when: affinity_asn_usable
+            failure_budget: 10
+            max_known_values: 5
+
+policy:
+  namespaces:
+    authn:
+      conditions:
+        affinity_asn_usable:
+          all:
+            - attribute: plugin.geoip.matched
+              is: true
+            - attribute: plugin.geoip.data_stale
+              is: false
+            - attribute: plugin.geoip.privacy_data_stale
+              is: false
+            - attribute: plugin.geoip.is_hosting_network
+              is: false
+            - attribute: plugin.geoip.privacy_detected
+              is: false
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `facts[].fact` | required | A declared, `server_observed` integer or string fact. Each fact at most once. |
+| `facts[].when` | none | Optional [named condition](auth-policy.md#named-conditions) of namespace `authn`. It must hold when a value is learned and when it is used. |
+| `facts[].failure_budget` | `10` | Wrong passwords per known value and window through bans, shared by all logins with that value, `1` to `10000`. |
+| `facts[].max_known_values` | `5` | Known values of this fact per login; the oldest is dropped first, `1` to `100`. |
+
+An ASN is far coarser than a network: everyone at the same provider shares it. Three things compensate for that.
+
+- **The value must not be choosable by the client.** If an attacker could send the value, they would simply send the
+  victim's. The load therefore accepts only facts declared `server_observed`, such as the ASN that GeoIP derives from the
+  host-resolved client address with the server's own database. A user agent, a client identifier, or any value taken
+  from request input is rejected. See [fact provenance](../developer/go-plugins/api-reference/policy.md#declared-fact-provenance).
+- **The value must mean something.** Hosting, VPN, Tor, proxy, and relay networks are shared by unrelated parties, so a
+  known ASN there would let strangers through. The `when` condition in the example learns and uses the ASN only for
+  current GeoIP data of a regular access network. The same condition is evaluated when the value is learned and when it
+  is used, and a missing fact never matches, so stale or missing data neither teaches nor admits.
+- **Each value has its own budget.** `failure_budget` caps the wrong passwords of all logins with that value per window,
+  so a whole provider cannot become a guessing channel. Values are stored only as hashes, never in clear text.
+
+When a login with known fact values hits a ban from an unknown network, the request is admitted if one of its known
+values matches, its `when` condition holds, and one unit of the login budget and of that value's budget can be reserved.
+A value with an exhausted budget yields to the next known value. A login without known fact values is rejected at once.
+
+### Where the decision is made
+
+The network check needs nothing but the client address, so it is decided inside the brute-force check. A fact usually
+comes from a provider that runs later, for example the GeoIP plugin in the same `pre_auth` checkpoint. A ban hit of a
+login with known fact values therefore stays **pending**: the brute-force check does not reject it,
+`auth.brute_force.triggered` stays false, and the log field `bf_affinity` shows `pending`.
+
+The pending hit is decided at the latest right before the first backend, which never checks a password while a ban hit
+is undecided or after its ban was enforced. The optional provider `authn/builtin/brute_force_affinity` (the affinity
+gate) decides it earlier, at its own slot; the built-in `authenticate` plan schedules it in `auth_decision`. When the
+ban is enforced, the checkpoint ends with the normal brute-force rejection, answered by the built-in brute-force rules.
+
+The configuration load (start and reload) fails unless every configured fact
+
+- is declared for every target that schedules the brute-force check,
+- is an integer or string fact declared `server_observed`, and
+- is produced before the decision point: a host fact before it, an evaluator provider such as GeoIP in an earlier
+  checkpoint than the gate or the first backend, whichever runs first.
+
+A gate, when scheduled, must run after `authn/builtin/brute_force`, and a `when` condition must not read facts that are
+produced only later. Placement follows the scheduler's order: checkpoint order, then dependencies, then declaration
+order. With GeoIP in `pre_auth` and the LDAP or Lua backend in `auth_backend`, no gate is needed.
+
+### Visibility
+
+- Policy attribute `auth.brute_force.pass_through`; see [Policy Attributes](#policy-attributes) for how admitted
+  requests appear to custom rules.
+- Log field `bf_affinity` with the decision.
+- Metrics (see [Metrics](metrics.md#brute-force-metrics)):
+  - `bruteforce_affinity_decisions_total{verdict}`: `admitted`, `no_affinity`, `login_budget_exhausted`,
+    `network_budget_exhausted`, `fact_budget_exhausted`, `error`.
+  - `bruteforce_affinity_matches_total{key,family}`: admissions by `network` (family `ipv4`/`ipv6`) or by fact name.
+  - `bruteforce_affinity_records_total{outcome,key}`: learning by `network` or fact name, `recorded`, `throttled`,
+    `skipped`, `error`.
+  - `bruteforce_affinity_budget_total{kind,outcome}`: `login`, `network`, `fact` budgets.
+  - `bruteforce_verification_lease_total{outcome}` and `bruteforce_ban_activations_total{bucket,kind}`.
+
+  A Prometheus setup that keeps only selected metric families must add these to its keep list.
+
+An admitted request skips the ban-hit side effects: the ban-hit diagnostic event, `bruteforce_rejected_total`, the
+affected account, the blocked password hash, the L1 block, and the brute-force environment name.
+
+### Flush, errors, and limits
+
+- **User flush** (`/api/v1/cache/flush`) deletes the known networks and fact values of every login identity of the
+  flushed username and its login budget, so a place that an attacker authenticated from after a compromise stops
+  passing bans. Aliases that map to the same account are cleared only when they are flushed themselves. An instance can
+  re-record a known network or value up to `record_interval` later.
+- **Brute-force flush** of an address deletes its network budget. Fact-value budgets are shared by all logins with that
+  value and expire with their window. Known values of a fact removed from the configuration expire with `retention`.
 - **Errors:** when the affinity state cannot be read or reserved, the request stays blocked. A crash or a Redis error
-  between admission and settlement can leave a held unit until the 24-hour window ends; clients cannot cause this.
-- **Flush:** the user cache flush deletes the known networks of every login identity of the flushed username and its
-  login budget, so a network that an attacker authenticated from after a compromise stops passing bans. Aliases that
-  map to the same account are cleared only when they are flushed themselves. Because each instance writes a known
-  network at most once per hour, an instance can record a network of the flushed login again up to an hour later. The
-  brute-force flush of an address deletes its network budget.
-
-Known limits: a new login, or a login right after a provider change, has no known network yet. The timing of a backend
-round trip versus an immediate reject reveals which logins have affinity on a shared address. A neighbor on the same
-network can spend a login's budget, and anyone with a few known logins can spend the network budget and switch the
-pass-through off for all neighbors for the rest of the day; both leave users no worse off than without the
-pass-through. Admitted traffic reaches the backend and its own lockout counters.
+  between admission and settlement can leave a held unit until the window ends; clients cannot cause this. Parallel
+  requests cannot exceed a budget, and a flush is never undone by a request that was still in flight.
+- **Known limits:** a new login, or a login right after a provider change, has no known network or value yet. The
+  timing of a backend round trip versus an immediate reject reveals which logins have affinity on a shared address. A
+  neighbor on the same network can spend a login's budget, and anyone with a few known logins can spend a network or
+  fact-value budget and switch the pass-through off for all neighbors for the rest of the window. Everyone in a known
+  ASN reaches the credential check of the logins that know it, bounded by the login and fact-value budgets. Admitted
+  traffic reaches the backend and its own lockout counters.
 
 ## Toleration
 

@@ -265,6 +265,11 @@ sequenceDiagram
 - Database files are read and checked for concurrent replacement; a file that changes while it is being read is rejected.
 - A changed privacy config is also loaded before publication; an unchanged privacy engine is reused. A successful reconfigure restarts optional workers. Routing state is reset and may be temporarily absent until the new immediate fetch succeeds; existing registry data is retained while registry refresh remains enabled.
 - `Stop` cancels workers and closes active MaxMind readers.
+- A failed request-time lookup logs one WARN record `geoip lookup failed` with the closed fields `stage` (`config`: no
+  database published yet, `database`: the GeoIP/ASN read, `privacy`: the privacy lookup) and `error_class` (`timeout`,
+  `canceled`, or `unavailable`), plus the request `session`. A `canceled` lookup, typically a client disconnect, is only
+  a DEBUG record. A `privacy` `timeout` means the privacy `lookup_timeout` ran out; it fails the fact call like any other
+  lookup error.
 
 Remote privacy caches are written with mode `0600` through a temporary file and atomic rename; their directories are created with mode `0700`. Cache metadata, authority, kind, source ID, entry count, public prefixes, classes, and confidence are revalidated before publication. An expired valid cache remains available as explicitly stale evidence while refresh is retried.
 
@@ -320,6 +325,12 @@ A scalar binding (`geoip.facts.v1`) declares the following environment facts for
 | `plugin.geoip.is_privacy_relay` | boolean | Explicit true or false in `evaluated` or `stale` state. |
 | `plugin.geoip.is_hosting_network` | boolean | Explicit true or false in `evaluated` or `stale` state. |
 | `plugin.geoip.is_shared_egress` | boolean | Explicit true or false in `evaluated` or `stale` state. |
+
+Since 4.2.3 every scalar output declares the plugin API provenance `server_observed` when the binding input is
+`nauthilus.request.client.ip`: all outputs are functions of that address and of the server's own GeoIP, ASN, and privacy
+databases, and none carries client-supplied text. With any other input fact, and for record bindings, the outputs make
+no provenance claim, because the plugin cannot see whether that input is client-influenced. This is what lets
+`plugin.geoip.asn` key the [brute-force account affinity](../../../configuration/brute-force.md#fact-keyed-affinity).
 
 Lookup states:
 

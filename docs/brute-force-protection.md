@@ -23,8 +23,8 @@ The brute force protection system works as follows:
 3. Blocked IP addresses are stored in Redis with information about which brute force rule triggered the block.
 4. User accounts that have been affected by brute force attempts are also tracked in Redis. Since 4.1.0 these entries
    age out per account; see [Affected Accounts](configuration/brute-force.md#affected-accounts).
-5. Optionally, logins that authenticated successfully from the same network before can pass an active ban to their
-   credential check within daily failure budgets; see
+5. Optionally, logins that authenticated successfully from the same network, or with the same server-observed fact
+   such as their ASN, before can pass an active ban to their credential check within failure budgets; see
    [Account-Affinity Pass-Through](configuration/brute-force.md#account-affinity-pass-through).
 
 Only authentication decisions are counted. A backend that could not decide, for example because LDAP timed out or the
@@ -109,7 +109,7 @@ This will:
 3. Remove all brute force rules for those IP addresses
 4. Remove the user's password history
 5. Remove the user from the affected accounts list
-6. Remove the known networks and the pass-through budget of the
+6. Remove the known networks, the known fact values, and the login budget of the
    [account-affinity pass-through](configuration/brute-force.md#account-affinity-pass-through)
 7. Remove the user from the cache
 

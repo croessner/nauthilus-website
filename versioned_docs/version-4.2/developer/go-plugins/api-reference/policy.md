@@ -61,6 +61,7 @@ type DecisionFactOutputDescriptor struct {
     MaxLength    int
     MaxItems     int
     MaxBytes     int
+    Provenance   FactProvenance
 }
 ```
 
@@ -130,6 +131,31 @@ activated target, requires the input schema, visible fields of the declared kind
 explicit scheduler dependency on it. A missing fact, hidden or wrong-kind field, different owner, or missing dependency
 rejects the candidate generation before any request is processed. Empty `Inputs` add no schema contract; they never
 bypass normal admission or record-field filtering.
+
+### Declared fact provenance
+
+Since 4.2.3 an output may declare whether the requesting client can influence its value:
+
+```go
+pluginapi.DecisionFactOutputDescriptor{
+    Name:       "asn",
+    Category:   pluginapi.DecisionFactCategoryEnvironment,
+    Kind:       pluginapi.DecisionValueKindInteger,
+    Provenance: pluginapi.FactProvenanceServerObserved,
+}
+```
+
+| Value | Meaning |
+| --- | --- |
+| `pluginapi.FactProvenanceServerObserved` (`server_observed`) | Derived only from data the server or its trusted callers observed, such as the host-resolved client address and server-side lookups keyed by it. |
+| `pluginapi.FactProvenanceRequestDerived` (`request_derived`) | The requesting client can choose or influence the value, such as a user agent, a client identifier, or a request header. |
+| unset (`pluginapi.FactProvenanceUnspecified`) | No claim. This is the default. |
+
+Any other value fails registration. The host copies the declaration into the compiled schema fact. Host features that
+key a security boundary on a fact value accept only `server_observed` facts; the
+[brute-force account affinity](../../../configuration/brute-force.md#fact-keyed-affinity) is the first. Declare
+`server_observed` only when the claim holds for every input the operator can configure; otherwise leave it unset. The
+same field exists for Lua registry scripts (`provenance` in `register_attribute`).
 
 ## Strict values and ordered records
 

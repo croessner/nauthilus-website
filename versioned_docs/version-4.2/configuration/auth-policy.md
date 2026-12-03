@@ -177,6 +177,74 @@ Integer and double values are compatible numeric kinds. Rules, imported policy-s
 may compare an integer fact with a double operand and the reverse. Equality and ordered comparisons use the exact
 numeric value, so `gte: 0.5` against an integer fact and `eq: 1.0` against integer `1` behave as expected.
 
+## Condition sets
+
+A namespace keeps reusable operands under `policy.namespaces.<namespace>.condition_sets`. Rules, scheduler guards, and
+named conditions reference them by a typed prefix:
+
+```yaml
+policy:
+  namespaces:
+    authn:
+      condition_sets:
+        networks:
+          trusted: ["10.0.0.0/8", "2001:db8::/32"]
+        strings:
+          dach: [DE, AT, CH]
+        integers:
+          residential_isps: [3320, 3209, 60294]
+```
+
+| Set kind | Reference | Operators | Fact kind |
+| --- | --- | --- | --- |
+| `networks` | `@network.<name>` | `cidr_contains` and the other network operators | IP or network |
+| `strings` | `@string.<name>` | `in`, `not_in` | scalar string, exact and case-sensitive |
+| `integers` (4.2.3) | `@integer.<name>` | `in`, `not_in` | scalar integer, for example an ASN |
+
+```yaml
+if:
+  attribute: plugin.geoip.asn
+  in: "@integer.residential_isps"
+```
+
+Integer sets hold at least one signed 64-bit integer without duplicates, so the full unsigned 32-bit ASN range is
+covered. Since 4.2.3 the reference prefix fixes the fact kind: `@integer.<name>` on a string fact, or
+`@string.<name>` on an integer fact, fails validation at start or reload instead of silently never matching.
+
+## Named conditions
+
+Since 4.2.3 a namespace can declare reusable named conditions under `policy.namespaces.<namespace>.conditions`. Each
+entry is one condition in the normal condition language, with the same shape as a rule `if` or a scheduler guard.
+Host features reference a named condition by name instead of embedding their own condition syntax; the first is
+`auth.controls.brute_force.affinity.facts[].when` (see
+[Fact-keyed affinity](brute-force.md#fact-keyed-affinity)).
+
+```yaml
+policy:
+  namespaces:
+    authn:
+      conditions:
+        affinity_asn_usable:
+          all:
+            - attribute: plugin.geoip.data_stale
+              is: false
+            - attribute: plugin.geoip.country_iso
+              in: "@string.dach"
+            - attribute: plugin.geoip.is_hosting_network
+              is: false
+```
+
+- Names use lowercase letters, digits, and underscores.
+- Conditions compile like scheduler guards: every fact must exist in a target schema of the namespace with a compatible
+  kind, every set reference must resolve to a set of the fact's kind, and record predicates are rejected.
+- Unlike scheduler guards on host-prepared providers, named conditions may read plugin, Lua, and backend facts. The
+  host feature that evaluates a condition proves at generation build time that each fact it reads is produced before
+  the point where it evaluates the condition.
+- Evaluation is tri-state: a missing fact stays unknown through `not`, `all`, and `any`, and only a definite true
+  matches. An unknown name never matches, and an evaluation error never turns into an admission.
+- Named conditions belong to the Policy generation, so a reload replaces them atomically together with the condition
+  sets.
+
 ## Record predicates
 
 A `records` fact is an ordered list of schema-bound records. A record predicate evaluates one `where` expression
@@ -295,10 +363,24 @@ Plan `use` entries reference built-in authentication providers by their exact id
 | `lua_backend` | `authn/builtin/lua_backend` |
 | `plugin_backend_order` | `authn/builtin/plugin_backend_order` |
 | `account_provider` | `authn/builtin/account_provider` |
+| `brute_force_affinity` | `authn/builtin/brute_force_affinity` |
+
+`authn/builtin/brute_force_affinity` (4.2.3) is the optional gate of the
+[fact-keyed affinity](brute-force.md#where-the-decision-is-made): it decides a ban hit that waits for its facts at its
+own slot. The built-in `authenticate` plan schedules it in `auth_decision`; without it, every backend decides a pending
+ban hit before any credential work.
 
 `authn/auth_backend` is the aggregate backend provider: it runs the cache and the backends of `auth.backends.order` in
 order. The bare instance names are accepted only in `require_providers` of a rule that has no domain plan. A built-in
 provider is only accepted at a checkpoint whose immutable schedule contains it.
+
+### Provider order within a checkpoint
+
+Providers run in checkpoint order, then by their dependencies. Since 4.2.3 providers without a dependency between them
+run in **declaration order**, as the Policy specification requires; earlier releases sorted them by instance name. The
+built-in `authenticate` plan therefore runs the environment, TLS, relay-domain, and RBL checks before the password
+backend, and operator plans follow their YAML order within one dependency level. Declare an explicit dependency when
+one provider needs the facts of another.
 
 For the `lookup_identity` action (HTTP `mode=no-auth`, gRPC `LookupIdentity`, IdP no-auth lookups) the built-in plan
 runs only the Lua environment. Since v4.0.6 the TLS-encryption and RBL checks are opt-in there: a domain plan that binds

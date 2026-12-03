@@ -525,6 +525,8 @@ auth:
       ip_scoping:
         rwp_ipv6_cidr: 128
         tolerations_ipv6_cidr: 128
+        affinity_ipv4_cidr: 24      # known network of the affinity pass-through
+        affinity_ipv6_cidr: 56
 
       affected_accounts:
         retention: 24h
@@ -545,10 +547,18 @@ auth:
       affinity:
         enabled: false
         retention: 1080h            # 45 days
-        ipv4_cidr: 24
-        ipv6_cidr: 56
-        login_failure_budget: 3     # distinct wrong passwords per username and 24h
-        network_failure_budget: 10  # wrong passwords per known network and 24h
+        budget_window: 24h
+        record_interval: 1h
+        max_known_networks: 20
+        login_failure_budget: 3     # distinct wrong passwords per username and window
+        network_failure_budget: 10  # wrong passwords per known network and window
+        # Optional: also key the pass-through on a server-observed fact,
+        # gated by a named condition of policy.namespaces.authn.conditions.
+        # facts:
+        #   - fact: plugin.geoip.asn
+        #     when: affinity_asn_usable
+        #     failure_budget: 10
+        #     max_known_values: 5
 
     lua:
       hooks: []

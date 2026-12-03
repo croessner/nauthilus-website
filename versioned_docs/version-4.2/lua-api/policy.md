@@ -15,6 +15,24 @@ The `nauthilus_policy` module is available to request-time Lua environment and s
 
 Registry scripts also use the global `nauthilus_policy.register_attribute(...)` function during policy snapshot compilation. Runtime plugins use the module function documented here.
 
+Since 4.2.3 `register_attribute` accepts an optional `provenance` field with the same vocabulary as native plugin
+descriptors: `server_observed` (derived only from data the server observed, such as the host-resolved client address
+and server-side lookups keyed by it), `request_derived` (the client can choose or influence the value), or omitted (no
+claim, the default). Any other value fails the registry script. Host features that key a security boundary on a fact
+value, such as the [brute-force account affinity](../configuration/brute-force.md#fact-keyed-affinity), accept only
+`server_observed` facts. Response-detail facts never inherit the claim.
+
+```lua
+nauthilus_policy.register_attribute({
+  id = "lua.network.asn",
+  stage = "pre_auth",
+  category = "environment",
+  type = "string",
+  provenance = "server_observed",
+  description = "ASN of the host-resolved client address",
+})
+```
+
 ## nauthilus\_policy.emit\_attribute
 
 Records one registered Lua-owned policy attribute.

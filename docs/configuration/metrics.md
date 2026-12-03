@@ -78,7 +78,12 @@ maintenance:
 | Metric | Type | Labels | Meaning |
 |---|---|---|---|
 | `bruteforce_rwp_decisions_total` | counter | `verdict` | RWP verdicts of a brute-force update: `repeated` (a recorded hash, no bucket increment), `counted` (a new failure, buckets incremented), `undecided` (Redis could not answer; nothing counted, request answered with a temporary failure), `skipped_unverified` (the password was never checked and `learning` does not list the rejecting control; nothing recorded or counted), or `skipped_authenticated` (the backend accepted the password, for example before a later rule denied the request; nothing recorded or counted). |
-| `bruteforce_affinity_decisions_total` | counter | `verdict` | [Account-affinity pass-through](brute-force.md#account-affinity-pass-through) decisions for requests behind an active ban: `admitted` (sent to the credential check), `no_affinity` (the network is not known for the login), `login_budget_exhausted`, `network_budget_exhausted`, `error` (the affinity state could not be read or reserved; the request stays blocked), and `refunded` (an admitted request without a verified wrong password returned its budget units). Only reported while `affinity.enabled` is true. |
+| `bruteforce_affinity_decisions_total` | counter | `verdict` | [Account-affinity pass-through](brute-force.md#account-affinity-pass-through) decisions for requests behind an active ban: `admitted` (sent to the credential check), `no_affinity` (neither the network nor a fact value is known for the login), `login_budget_exhausted`, `network_budget_exhausted`, `fact_budget_exhausted`, and `error` (the affinity state could not be read or reserved; the request stays blocked). Only reported while `affinity.enabled` is true. |
+| `bruteforce_affinity_matches_total` | counter | `key`, `family` | Admissions by what matched: `key="network"` with family `ipv4` or `ipv6`, or the fact name (for example `plugin.geoip.asn`) with family `none`. |
+| `bruteforce_affinity_records_total` | counter | `outcome`, `key` | Learning after a verified success per `network` or fact name: `recorded`, `throttled` (within `record_interval` on this instance), `skipped` (for example the fact's `when` condition did not hold), or `error`. |
+| `bruteforce_affinity_budget_total` | counter | `kind`, `outcome` | Budget operations of the `login`, `network`, and `fact` budgets: `reserved`, `exhausted`, `committed` (a verified wrong password used its unit), `refunded`, and `released`. |
+| `bruteforce_verification_lease_total` | counter | `outcome` | Verification leases of a full bucket without an active ban: `acquired`, `busy` (another request holds the lease; rejected without ban-hit side effects), `error`, `released`, `release_failed`. |
+| `bruteforce_ban_activations_total` | counter | `bucket`, `kind` | Bans written: `counted` for a new ban, `verified_reactivation` for a ban re-activated by a verified failure on a still-full bucket. |
 | `bruteforce_rwp_window_duration_seconds` | histogram | none | Duration of one RWP sliding-window round-trip to Redis, observed on success and failure. |
 | `bruteforce_toleration_decisions_total` | counter | `mode` | Toleration lookups by resulting mode: `disabled`, `static`, or `adaptive`. |
 | `bruteforce_toleration_percent` | histogram | none | Tolerated percentage actually applied. Lookups in `disabled` mode are not observed. |
@@ -89,7 +94,8 @@ maintenance:
 A rising `undecided` rate or a growing RWP round-trip duration means brute-force accounting is degraded; see
 [Unavailable Brute-Force State](brute-force.md#unavailable-brute-force-state). `skipped_unverified` rises with every
 request rejected behind an active ban while `learning` does not list `brute_force`; see
-[Counting and Bans](brute-force.md#counting-and-bans). The existing `tolerate.is_tolerated` trace
+[Counting and Bans](brute-force.md#counting-and-bans). A Prometheus setup that keeps only selected metric families
+must add the affinity, verification-lease, and ban-activation families (4.2.3) to its keep list. The existing `tolerate.is_tolerated` trace
 span also carries the attributes `toleration.mode`, `toleration.active`, `toleration.custom`, `toleration.percent`,
 `toleration.positive`, and `toleration.negative`.
 

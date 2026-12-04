@@ -22,7 +22,7 @@ const latestProductVersion =
       return undefined;
     }
   })() ||
-  '4.2.3';
+  '4.2.4';
 
 // The docs dropdown should display major.minor only.
 const latestDocsVersionLabel = latestProductVersion.split('.').slice(0, 2).join('.');

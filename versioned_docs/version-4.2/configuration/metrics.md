@@ -84,6 +84,7 @@ maintenance:
 | `bruteforce_affinity_budget_total` | counter | `kind`, `outcome` | Budget operations of the `login`, `network`, and `fact` budgets: `reserved`, `exhausted`, `committed` (a verified wrong password used its unit), `refunded`, and `released`. |
 | `bruteforce_verification_lease_total` | counter | `outcome` | Verification leases of a full bucket without an active ban: `acquired`, `busy` (another request holds the lease; rejected without ban-hit side effects), `error`, `released`, `release_failed`. |
 | `bruteforce_ban_activations_total` | counter | `bucket`, `kind` | Bans written: `counted` for a new ban, `verified_reactivation` for a ban re-activated by a verified failure on a still-full bucket. |
+| `bruteforce_bucket_seal_total` | counter | `outcome` | Bucket seals of a ban (4.2.4): `sealed` (the triggering bucket was bounded by its ban), `expired` (the ban had already ended, nothing sealed), `error` (the seal failed; the bucket keeps its own expiry), `suppressed` (a counter write that a seal stopped). |
 | `bruteforce_rwp_window_duration_seconds` | histogram | none | Duration of one RWP sliding-window round-trip to Redis, observed on success and failure. |
 | `bruteforce_toleration_decisions_total` | counter | `mode` | Toleration lookups by resulting mode: `disabled`, `static`, or `adaptive`. |
 | `bruteforce_toleration_percent` | histogram | none | Tolerated percentage actually applied. Lookups in `disabled` mode are not observed. |
@@ -92,10 +93,11 @@ maintenance:
 | `bruteforce_affected_accounts_members` | gauge | `key` | Members of the affected-account `set`, its `retention` deadlines, and its `index`; every instance refreshes it once per minute while brute-force protection is enabled. |
 
 A rising `undecided` rate or a growing RWP round-trip duration means brute-force accounting is degraded; see
-[Unavailable Brute-Force State](brute-force.md#unavailable-brute-force-state). `skipped_unverified` rises with every
-request rejected behind an active ban while `learning` does not list `brute_force`; see
+[Unavailable Brute-Force State](brute-force.md#unavailable-brute-force-state). `skipped_unverified` counts unverified rejections that `learning` does not list; since 4.2.4 a request rejected by
+an active ban runs no update and appears in neither verdict; see
 [Counting and Bans](brute-force.md#counting-and-bans). A Prometheus setup that keeps only selected metric families
-must add the affinity, verification-lease, and ban-activation families (4.2.3) to its keep list. The existing `tolerate.is_tolerated` trace
+must add the affinity, verification-lease, and ban-activation families (4.2.3) and `bruteforce_bucket_seal_total`
+(4.2.4) to its keep list. The existing `tolerate.is_tolerated` trace
 span also carries the attributes `toleration.mode`, `toleration.active`, `toleration.custom`, `toleration.percent`,
 `toleration.positive`, and `toleration.negative`.
 

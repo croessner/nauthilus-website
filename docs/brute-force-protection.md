@@ -15,11 +15,12 @@ Nauthilus implements brute force protection to prevent attackers from guessing u
 
 The brute force protection system works as follows:
 
-1. Nauthilus tracks failed authentication attempts by IP address. Only passwords the backend rejected count; requests
-   rejected before their credentials were checked, for example behind an active ban, count only when
-   `brute_force.learning` lists the rejecting control.
+1. Nauthilus tracks failed authentication attempts by IP address. Only passwords the backend rejected count. A
+   request rejected because of an active ban never counts; one rejected by another control before its credentials
+   were checked counts only when `brute_force.learning` lists that control.
 2. When a counted failure exceeds a configured threshold within a specified time period, the network of the IP address
-   is blocked for the bucket's `ban_time`. See [Counting and Bans](configuration/brute-force.md#counting-and-bans).
+   is blocked for the bucket's `ban_time`. The bucket that triggered the ban is frozen until the ban ends and then
+   starts over. See [Counting and Bans](configuration/brute-force.md#counting-and-bans).
 3. Blocked IP addresses are stored in Redis with information about which brute force rule triggered the block.
 4. User accounts that have been affected by brute force attempts are also tracked in Redis. Since 4.1.0 these entries
    age out per account; see [Affected Accounts](configuration/brute-force.md#affected-accounts).

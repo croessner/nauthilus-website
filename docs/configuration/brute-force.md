@@ -96,16 +96,26 @@ Only credential evidence counts into the buckets and the [repeating-wrong-passwo
 
 - A password the backend rejected is counted.
 - A password the backend accepted is never counted, also when a later rule denies the request.
-- A request rejected before its credentials were checked, for example behind an active ban, by `rbl`, by
-  `relay_domains`, or by a Lua environment control, is counted only when `learning` lists the rejecting control. For
-  requests that hit an active ban the control is `brute_force`. With learning, the repeating-wrong-password window
-  damps a client that keeps retrying one password.
+- A request rejected because of an active ban is never counted: its password was not checked and may be correct.
+- A request rejected before its credentials were checked by `rbl`, by `relay_domains`, or by a Lua environment control
+  is counted only when `learning` lists the rejecting control. With learning, the repeating-wrong-password window damps
+  a client that keeps retrying one password.
 
 The counted failure that leaves a bucket over its limit writes the ban of the bucket's network, unless the request
 already hit a ban or [toleration](#toleration) applies. A ban is never extended. `ban_time` (default `8h`) bounds the
 ban, not the counting window `period`.
 
-When a ban expires while the window still holds the counted failures, the network is verified again:
+Since 4.2.4 the ban also resets the bucket that triggered it. That bucket is sealed until the ban ends:
+
+- It is not incremented, its counters keep their expiry, and no new window counter appears, also under parallel
+  requests and an [affinity pass-through](#account-affinity-pass-through). A wrong password that an affinity let
+  through counts into the other matching buckets, but not into the sealed one.
+- Its current and previous window counters expire no later than the ban. After the ban the bucket starts over with a
+  fresh quota, also when its `period` is longer than `ban_time`.
+- Rules with the same `period`, `cidr`, `failed_requests`, address family, and filters share one bucket and therefore
+  its seal. Other buckets keep their own windows, and one of them can still be full when the ban ends.
+
+When a ban ends while another bucket still holds enough counted failures, the network is verified again:
 
 - A request that meets a bucket over its limit while no ban is active gets its credentials checked. A correct password
   passes.
@@ -115,18 +125,21 @@ When a ban expires while the window still holds the counted failures, the networ
   slower than the lease lets the next request in. A burst
   of parallel guesses after an expiry therefore gets one verified guess before the ban returns.
 - The other requests of the network are rejected, but they met no ban and were not verified: they write no ban, no
-  ban-hit event, no L1 block, no affected account, and no password history, and they are not counted, even with
-  `brute_force` learning. Busy shared addresses therefore still see some rejections while their bucket stays full.
+  ban-hit event, no L1 block, no affected account, and no password history, and they are not counted. Busy shared
+  addresses therefore still see some rejections while a bucket stays full.
 
-The brute-force flush of an address also removes its verification lease.
+The brute-force flush of an address also removes its verification lease and the seals of its buckets, so the flushed
+buckets count again at once. Delete a ban through the flush, not with a manual Redis `DEL`: a seal left behind keeps
+its bucket frozen until the deleted ban would have ended.
 
 :::warning Behavior change
 
 Earlier releases counted every request that hit an active ban and recorded its unverified password in the
 repeating-wrong-password window. Rejected retries kept a ban alive on their own, so innocent users behind a shared
 address kept their network banned, and their logs showed `rwp=true` for passwords that were never checked. Requests
-behind a ban are now neither counted nor recorded unless `learning` lists `brute_force`. Remove `brute_force` from
-`learning` if blocked retries should no longer extend bans.
+behind a ban are now neither counted nor recorded. Until 4.2.3 listing `brute_force` in `learning` still counted
+them; since 4.2.4 that value is retired. It is still accepted, has no effect, and logs
+`deprecated configuration parameter` at load time; remove it. A later major release rejects it.
 
 Earlier releases also wrote a ban on the next request that met a bucket over its limit, before its credentials were
 checked. The counted failure now writes the ban itself, and a ban that expired on a still-full bucket returns only after
@@ -672,19 +685,24 @@ Normalized bucket identifiers must be unique. If two bucket names normalize to t
 `authn/builtin/brute_force` emits read-only policy facts. Mutable side effects are owned by the selected policy
 decision.
 
-The built-in `authn/standard_auth` brute-force reject selects the effect `authn/brute_force_update`, which updates the
-brute-force state without dispatching Lua actions. The request behind the ban was never verified, so the update counts
-it only when `learning` lists `brute_force`; see [Counting and Bans](#counting-and-bans). A custom rule that replaces
-the built-in reject selects the same effect for parity:
+The effect `authn/brute_force_update` updates the brute-force state without dispatching Lua actions. The built-in
+`authn/standard_auth` RBL, relay-domain, and Lua environment rejects select it with the rejecting control as `feature`
+and `environment`, so the update counts the unverified request only when `learning` lists that control:
 
 ```yaml
 then:
   decision: deny
   obligations:
     - id: authn/brute_force_update
+      parameters:
+        feature: rbl
+        environment: rbl
 ```
 
-Without it, the policy can still deny or tempfail, but it does not update brute-force state. Lua actions such as a
+The built-in brute-force reject selects no update since 4.2.4: a request rejected by an active ban is never counted;
+see [Counting and Bans](#counting-and-bans). A custom rule that replaces it should not select
+`authn/brute_force_update` either; the effect would count nothing for such a request. Without the effect, a policy
+can still deny or tempfail, but it does not update brute-force state. Lua actions such as a
 `brute_force` action type run only when a rule selects their `authn/lua_action_<name>` effect. In `mode: observe`,
 Nauthilus reports planned obligations but does not execute mutable side effects.
 
@@ -698,6 +716,7 @@ they run once for every answered request, whichever rule answered it.
 - `ip_allowlist` is the current canonical name.
 - `protocols` now belongs inside the brute-force block.
 - learning names use the current control names, for example `rbl`, not `realtime_blackhole_lists`.
+- `brute_force` as a learning name is retired since 4.2.4: it has no effect and logs a deprecation warning.
 - old neural-network configuration is not part of the current public configuration model.
 - The Redis keys of brute-force protection, their types, and their lifetimes are listed under
   [Brute-Force Protection](../developer/data-stores/redis-keyspace.md#31-brute-force-protection) in the Redis Keyspace

@@ -816,8 +816,8 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
-          id: "api-reference/management/schemas/policyrecordfieldvalue",
-          label: "PolicyRecordFieldValue",
+          id: "api-reference/management/schemas/policyresponsevalue",
+          label: "PolicyResponseValue",
           className: "schema",
         },
         {

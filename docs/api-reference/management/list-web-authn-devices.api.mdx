@@ -1,0 +1,64 @@
+---
+id: list-web-authn-devices
+title: "List the registered WebAuthn devices of one identity."
+description: "Requires nauthilus:webauthn_read or nauthilus:admin. The response describes each device without key material. The device id is the unpadded base64url encoding of the WebAuthn credential ID."
+sidebar_label: "List the registered WebAuthn devices of one identity."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List the registered WebAuthn devices of one identity."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/mfa-backchannel/webauthn/devices/list"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Requires nauthilus:webauthn_read or nauthilus:admin. The response describes each device without key material. The device id is the unpadded base64url encoding of the WebAuthn credential ID.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./list-web-authn-devices.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./list-web-authn-devices.StatusCodes.json")}
+>
+
+</StatusCodes>

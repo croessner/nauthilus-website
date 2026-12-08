@@ -1,1 +1,1 @@
-{"parameters":[{"name":"user_id","in":"path","required":true,"schema":{"type":"string"}}]}
+{"parameters":[{"name":"user_id","in":"path","required":true,"schema":{"type":"string"}},{"name":"tenant","in":"query","required":false,"schema":{"type":"string"},"description":"Optional tenant name (`default` for the implicit default tenant). Restricts the request to the sessions of that tenant. An unknown tenant is rejected with 400. Omitted, the request acts on every tenant. A pinned listener ignores the parameter and acts on its own tenant only."}]}

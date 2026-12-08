@@ -1,0 +1,64 @@
+---
+id: delete-web-authn-devices
+title: "Delete one registered WebAuthn device of an identity, or all of them."
+description: "Requires nauthilus:webauthn_write or nauthilus:admin. The request names exactly one of device_id or all=true, so a missing device id never deletes every device."
+sidebar_label: "Delete one registered WebAuthn device of an identity, or all of them."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "delete api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete one registered WebAuthn device of an identity, or all of them."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/api/v1/mfa-backchannel/webauthn/devices"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Requires nauthilus:webauthn_write or nauthilus:admin. The request names exactly one of device_id or all=true, so a missing device id never deletes every device.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./delete-web-authn-devices.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./delete-web-authn-devices.StatusCodes.json")}
+>
+
+</StatusCodes>

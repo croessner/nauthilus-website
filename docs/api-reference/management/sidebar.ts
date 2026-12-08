@@ -170,6 +170,25 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "/api/v1/mfa-backchannel/webauthn/devices",
+      collapsed: true,
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/management/list-web-authn-devices",
+          label: "List the registered WebAuthn devices of one identity.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/delete-web-authn-devices",
+          label: "Delete one registered WebAuthn device of an identity, or all of them.",
+          className: "api-method delete",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "/api/v1/policy/decisions",
       collapsed: true,
       items: [
@@ -967,6 +986,36 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/management/schemas/oidcsessionsummary",
           label: "OIDCSessionSummary",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/webauthndevicerequest",
+          label: "WebAuthnDeviceRequest",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/webauthndevicelist",
+          label: "WebAuthnDeviceList",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/webauthndevice",
+          label: "WebAuthnDevice",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/webauthndevicedeletion",
+          label: "WebAuthnDeviceDeletion",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/webauthndevicedeletionfailure",
+          label: "WebAuthnDeviceDeletionFailure",
           className: "schema",
         },
         {

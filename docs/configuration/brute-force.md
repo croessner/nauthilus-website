@@ -90,6 +90,43 @@ auth:
         enabled: true
 ```
 
+## Bucket Filters
+
+A bucket rule applies to every request by default. Three optional lists restrict it:
+
+| Key | Applies the rule to | Request without the value |
+|---|---|---|
+| `filter_by_protocol` | the listed protocols | the rule applies |
+| `filter_by_oidc_cid` | the listed OIDC client IDs | the rule applies |
+| `filter_by_tenant` | the listed [tenants](listeners-and-tenants.md); `default` names the default tenant | the request belongs to `default` |
+
+When a request matches a filter, the matching value becomes part of the bucket's identity, so each listed protocol,
+client, or tenant counts in its own bucket. Rules without a filter keep one bucket per network.
+
+```yaml
+auth:
+  controls:
+    brute_force:
+      buckets:
+        - name: "acme_login"
+          period: 10m
+          cidr: 24
+          ipv4: true
+          failed_requests: 5
+          filter_by_tenant:
+            - acme
+        - name: "default_login"
+          period: 10m
+          cidr: 24
+          ipv4: true
+          failed_requests: 10
+          filter_by_tenant:
+            - default
+```
+
+Every `filter_by_tenant` entry must be `default` or a configured tenant; an unknown name stops the configuration from
+loading. Filters separate the counting, not the ban: the ban of a network is shared, see [Tenants](#tenants).
+
 ## Counting and Bans
 
 Only credential evidence counts into the buckets and the [repeating-wrong-password](#repeating-wrong-passwords) window:
@@ -641,11 +678,18 @@ state.
 
 | State | Scope |
 |---|---|
-| Network buckets, bans, verification leases, tolerations, and the address-wide password history | Global. They protect the client network, whatever tenant the request named. |
+| Network buckets | Global, unless the bucket rule sets `filter_by_tenant`: then each listed tenant counts in its own bucket. |
+| Bans, verification leases, tolerations, and the address-wide password history | Global. They protect the client network, whatever tenant the request named. |
 | Account-scoped password history (`pw_hist:{<tenant>\x1f<account>:<ip>}:...`) | Tenant-qualified. |
 | Address set of an account (`pw_hist_ips:<tenant>\x1f<account>`) | Tenant-qualified. |
 | Repeating-wrong-password window of a request without a username | Tenant-qualified. |
 | Pass-through login budget of the [account affinity](#account-affinity-pass-through) | Tenant-qualified. |
+| Burst gate of a login (username or account, scoped client IP, protocol, and OIDC client) | Tenant-qualified. |
+
+A ban is written per network and not per tenant. When a tenant-filtered bucket bans a network, the ban also applies
+to requests of other tenants whenever one of their active rules has the same `cidr`. Give tenant-specific rules a
+`cidr` of their own if a tenant must not inherit the bans of another one. The network-based brute-force flush removes
+the buckets of every tenant; the user cache flush restricted to one tenant removes only that tenant's filtered buckets.
 
 Account state is qualified like the positive cache, so equal account names of different tenants never share it. The
 default tenant keeps its existing keys, so a deployment without named tenants sees no change. Affinity windows, known

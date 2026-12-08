@@ -7,9 +7,10 @@ sidebar_position: 44
 
 # Hosting Several Tenants
 
-This guide turns a single-identity Nauthilus deployment into one that serves two tenants, each with its own login
-domain, OIDC issuer, clients, passkeys and backends. It explains the decisions you make on the way and how to verify
-the result. The reference for every setting is [HTTP Listeners, Tenants, and Domains](../configuration/listeners-and-tenants.md).
+This guide turns a single-identity Nauthilus deployment into a multi-tenant one, where each tenant has its own login
+domain, OIDC issuer, clients, passkeys and backends. The example adds one named tenant next to the existing identity;
+further tenants are added the same way, and Nauthilus sets no limit on their number. The guide explains the decisions
+you make on the way and how to verify the result. The reference for every setting is [HTTP Listeners, Tenants, and Domains](../configuration/listeners-and-tenants.md).
 
 ## When tenants are the right tool
 
@@ -35,6 +36,8 @@ A new tenant `acme` gets:
 - its own OIDC clients and signing key;
 - its own LDAP directory `ldap(acme)` for its users;
 - its own passkey relying party `login.acme.example`.
+
+Every further tenant repeats the steps below with its own name, domains, identity and, if needed, backends.
 
 ```mermaid
 flowchart LR

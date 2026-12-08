@@ -57,7 +57,7 @@ tag, so they land in one slot:
 
 | Tag | Keys that share it |
 |---|---|
-| `{<network>[\|p=<protocol>][\|oidc=<client_id>]}` | current and previous brute-force bucket windows |
+| `{<network>[\|p=<protocol>][\|oidc=<client_id>][\|tenant=<tenant>]}` | current and previous brute-force bucket windows |
 | `{<account>:<ip>}`, `{<ip>}` | one password-history set each |
 | `{<scoped_ip>}` | positive and negative toleration sets of one address |
 | `{<login_identity>}` | the known networks of one login (single-key commands only) |
@@ -192,6 +192,8 @@ network whatever tenant a request named.
 | RWP window (section 3.1) | the login identity segment carries the qualified OIDC client; without a username: `...:<rwp_ip>:<tenant>\x1f<account>` |
 | Known networks and facts of a login (section 3.1) | `<login_identity>` carries the qualified OIDC client |
 | Pass-through login budget (section 3.1) | `<prefix>bf:aff:fail:{<lowercase(<tenant>\x1f<username>)>}` and its `:holders` hash |
+| Burst gate (section 3.1) | `<sha1_hex>` of `bf:burst:` hashes `<tenant>\x1f<username or account>` as its user segment |
+| Bucket of a rule with `filter_by_tenant` (section 3.1) | `<prefix>bf:{<network>…\|tenant=<tenant>}:…:tenant:<tenant>`; the default tenant appears as `default` |
 
 A WebAuthn credential change drops the cached WebAuthn user of the identity
 in every tenant (`backend.DeleteWebAuthnFromRedisInAllTenants`), because
@@ -207,8 +209,8 @@ in section 3.
 
 | Area | Key pattern | Type | TTL |
 |---|---|---|---|
-| Brute force | `<prefix>bf:{<tag>}:<period_s>:<cidr>:<failed_requests>:<ip_proto>:<network>[:<protocol>][:oidc:<client_id>]:win:<window_index>` | STRING | 2 × period, set once |
-| Brute force | `<prefix>bf:{<tag>}:…:<network>[:<protocol>][:oidc:<client_id>]:seal` | STRING | until the end of the ban the bucket triggered, set once |
+| Brute force | `<prefix>bf:{<tag>}:<period_s>:<cidr>:<failed_requests>:<ip_proto>:<network>[:<protocol>][:oidc:<client_id>][:tenant:<tenant>]:win:<window_index>` | STRING | 2 × period, set once |
+| Brute force | `<prefix>bf:{<tag>}:…:<network>[:<protocol>][:oidc:<client_id>][:tenant:<tenant>]:seal` | STRING | until the end of the ban the bucket triggered, set once |
 | Brute force | `<prefix>bf:ban:<network>` | STRING | `ban_time` (8h), set once |
 | Brute force | `<prefix>bf:bans:<shard>` (16 shards) | ZSET | none |
 | Brute force | `<prefix>bf:burst:<sha1_hex>` | STRING | 1 s, sliding |
@@ -362,8 +364,9 @@ Derivations:
   `auth.controls.brute_force.buckets[].cidr`, as `net.IPNet.String()` (for
   example `192.0.2.0/24`, `2001:db8::/64`). IPv4-mapped IPv6 addresses are
   unmapped first (`getNetwork`, `preparedCIDRNetwork`).
-- `<tag>`: `<network>`, plus `|p=<protocol>` and `|oidc=<client_id>` when the
-  rule filters by protocol or OIDC client and the request matches.
+- `<tag>`: `<network>`, plus `|p=<protocol>`, `|oidc=<client_id>` and
+  `|tenant=<tenant>` when the rule filters by protocol, OIDC client or tenant
+  and the request matches. A request without a tenant belongs to `default`.
 - `<ip_proto>`: `4` when the rule has `ipv4`, else `6` when it has `ipv6`,
   else empty.
 - `<rwp_ip>`: the raw client IP, or for IPv6 the network `<ip>/<n>` when
@@ -387,11 +390,11 @@ Derivations:
 
 | Key pattern | Type | TTL / lifetime | Code | Purpose |
 |---|---|---|---|---|
-| `<prefix>bf:{<tag>}:<period_s>:<cidr>:<failed_requests>:<ip_proto>:<network>[:<protocol>][:oidc:<client_id>]:win:<window_index>` | STRING | `2 × <period_s>`, set once when `SlidingWindowCounter` creates the key | `getBruteForceBucketBaseKey`, `slidingWindowFor`, `SaveBruteForceBucketCountersToRedis` (`server/bruteforce/bruteforce.go`), `definitions.RedisBruteForceBucketPrefix` | Failed authentications of one rule network in one fixed window. `<period_s>` is `buckets[].period` in whole seconds (at least 1), `<window_index>` is `floor(unix_now / period_s)`. The decision compares `current + previous × (1 − (now mod period)/period)` with `failed_requests − 1`, raised by the positive reputation count. Requests whose password the RWP commit classifies as repeated are not counted. |
-| `<prefix>bf:{<tag>}:<period_s>:<cidr>:<failed_requests>:<ip_proto>:<network>[:<protocol>][:oidc:<client_id>]:seal` | STRING | until the ban's end (`PEXPIREAT`), set once by `BruteForceBucketSeal` | `bucketSealKey`, `sealTriggeringBucket` (`server/bruteforce/bucket_seal.go`); read by `SlidingWindowCounter` as its third key; unlinked by the brute-force flush and by `DeleteIPBruteForceRedis` | Seal of the bucket that triggered the active ban. Value = the ban's end in Unix milliseconds. Same base key and hash tag as the bucket's window counters. While it exists, counter writes skip the bucket; the seal script also bounds the bucket's window counters by the ban's end. |
+| `<prefix>bf:{<tag>}:<period_s>:<cidr>:<failed_requests>:<ip_proto>:<network>[:<protocol>][:oidc:<client_id>][:tenant:<tenant>]:win:<window_index>` | STRING | `2 × <period_s>`, set once when `SlidingWindowCounter` creates the key | `getBruteForceBucketBaseKey`, `slidingWindowFor`, `SaveBruteForceBucketCountersToRedis` (`server/bruteforce/bruteforce.go`), `definitions.RedisBruteForceBucketPrefix` | Failed authentications of one rule network in one fixed window. `<period_s>` is `buckets[].period` in whole seconds (at least 1), `<window_index>` is `floor(unix_now / period_s)`. The decision compares `current + previous × (1 − (now mod period)/period)` with `failed_requests − 1`, raised by the positive reputation count. Requests whose password the RWP commit classifies as repeated are not counted. |
+| `<prefix>bf:{<tag>}:<period_s>:<cidr>:<failed_requests>:<ip_proto>:<network>[:<protocol>][:oidc:<client_id>][:tenant:<tenant>]:seal` | STRING | until the ban's end (`PEXPIREAT`), set once by `BruteForceBucketSeal` | `bucketSealKey`, `sealTriggeringBucket` (`server/bruteforce/bucket_seal.go`); read by `SlidingWindowCounter` as its third key; unlinked by the brute-force flush and by `DeleteIPBruteForceRedis` | Seal of the bucket that triggered the active ban. Value = the ban's end in Unix milliseconds. Same base key and hash tag as the bucket's window counters. While it exists, counter writes skip the bucket; the seal script also bounds the bucket's window counters by the ban's end. |
 | `<prefix>bf:ban:<network>` | STRING | `buckets[].ban_time` (default 8h, `definitions.DefaultBanTime`), set once by `SET NX PX` in `BruteForceBanActivate` | `rediscli.GetBruteForceBanKey` (`server/rediscli/ban_keys.go`), `definitions.RedisBruteForceBanPrefix`; written by `setPreResultBruteForceRedis` from `activateCountedBan`, when a counted failure leaves a bucket over its limit | Active ban of one network. The value is the bucket (rule) name. Not scoped by protocol, OIDC client, or rule: rules with the same CIDR share one ban key, and the first rule wins. |
 | `<prefix>bf:bans:<shard>` | ZSET | none; members are removed on ban deletion and lazily by the list endpoint | `rediscli.GetBruteForceBanIndexShardKey`, `definitions.RedisBruteForceBanIndexPrefix`; `addBanToIndex` (`ZADD NX`) | Paged listing index of banned networks. `<shard>` is the upper-case hex nibble `0`–`F` of `CRC32-IEEE(<network>) & 0x0F` (`definitions.BanIndexShardCount` = 16). No hash tag, so shards spread across Cluster slots. |
-| `<prefix>bf:burst:<sha1_hex>` | STRING | 1 s, sliding (`IncrementAndExpire`) | `bfBurstKey`, `burstLeaderGate`, `definitions.RedisBFBurstPrefix` | Burst leader gate for blocked requests: the caller that sees count 1 records the password hash. `<sha1_hex>` is SHA-1 of `<protocol or "-">\0<username or account>\0<rwp_ip>\0<oidc_cid>`. Script errors fail open. |
+| `<prefix>bf:burst:<sha1_hex>` | STRING | 1 s, sliding (`IncrementAndExpire`) | `bfBurstKey`, `burstLeaderGate`, `definitions.RedisBFBurstPrefix` | Burst leader gate for blocked requests: the caller that sees count 1 records the password hash. `<sha1_hex>` is SHA-1 of `<protocol or "-">\0<username or account>\0<rwp_ip>\0<oidc_cid>`; the user segment is tenant-qualified (`<tenant>\x1f<username or account>`) except for the default tenant. The same key names the L1 burst decision and its block broadcast. Script errors fail open. |
 | `<prefix>bf:rwp:allow:<rwp_ip>:<username>\|<protocol>\|<oidc_cid>` (with an empty username: `...:<rwp_ip>:<account>`) | ZSET | `auth.controls.brute_force.rwp_window` (default 15m), sliding | `bruteforce.RWPAllowanceRedisKey` (`server/bruteforce/redis_keys.go`), `buildRWPKeyAndHash`, `CommitRWPSlidingWindow`, `definitions.RedisBFRWPAllowPrefix`; the identity segment is `accountcache.GetAccountMappingField` (`rwpIdentity`) | Recently confirmed wrong-password hashes for one address and login identity. A hash already in the window is a repeated wrong password and does not increase the bucket counters. An unverified password (pre-auth rejection) is written only when `brute_force.learning` lists the rejecting control, and never for a rejection by an active ban. |
 | `<prefix>bf:verify:<network>` | STRING | `auth.controls.brute_force.verification_lease_ttl` (default 5 s, `SET ... EX <ttl> NX`), deleted by its holder when the request ends (`UnlockIfTokenMatches`) | `bruteforce.VerificationLeaseRedisKey` (`server/bruteforce/redis_keys.go`), `acquireVerificationLease`, `ReleaseVerificationLease`, `settleBruteForceRequest` (`server/core/bruteforce_affinity.go`), `definitions.RedisBFVerificationLeasePrefix` | Verification lease of a rule network whose bucket is over its limit while no ban is active (a full bucket without a seal). Only the holder has its credentials checked; other requests of the network are rejected without a ban write. `<network>` is the rule network as for `bf:ban:`. |
 | `<prefix>bf:aff:{<login_identity>}` | ZSET | `auth.controls.brute_force.affinity.retention` (default 45 days, at least 24h), refreshed on every write | `bruteforce.AffinityNetworksRedisKey` (`server/bruteforce/redis_keys.go`), `Affinity.RecordSuccess`, `Affinity.knownNetwork` (`server/bruteforce/affinity.go`), `definitions.RedisBFAffinityPrefix` | Known networks of one login for the affinity pass-through. Written after a verified password success of a regular login (not for cached positive results, master-user, no-auth, or list-accounts requests), at most once per login and network per `affinity.record_interval` (default 1h) and instance, capped at `affinity.max_known_networks` (default 20) members, and only when `affinity.enabled`. Read on the read handle when a request hits an active ban. |

@@ -33,11 +33,38 @@ backend name is retained when resolving the manager:
   rejects a competing consumer; other LDAP errors fail closed. No replacement of
   the remaining set can restore codes consumed by another request.
 - Backends implementing `TOTPRecoveryCodeConsumer` own atomic consumption.
-- Legacy replacement-only backends are read directly through `PassDB` before
-  consumption. This prevents sequential replay from a stale cache, but cannot
-  guarantee concurrent single use across processes. Such backends must implement
-  `TOTPRecoveryCodeConsumer` for that guarantee; a process-local lock would not
-  establish distributed atomicity.
+- Replacement-only backends such as Lua are read directly through `PassDB`
+  before consumption, which prevents sequential replay from a stale cache. The
+  read, the removal of the used code and the write-back of the rest run under a
+  Redis guard (`<prefix>recovery_consume:<sha256(backend, name, identity)>`,
+  `SET NX`, released only by its holder; see the
+  [Redis Keyspace Reference](../data-stores/redis-keyspace.md#34-mfa-attempt-budget)).
+  The expiry outlasts both guarded backend calls: twice the larger of
+  `runtime.timeouts.lua_script` and `runtime.timeouts.lua_backend` plus 2 s, at
+  least 10 s (62 s with the defaults). Queue waits have no bound, so the holder
+  renews the guard with its token right before the write-back; a guard that
+  expired meanwhile fails the consumption closed without writing. The release
+  confirms the guard once more: if it expired during the write-back, another
+  request may have accepted the same code, so this one is refused although its
+  code is used up; the positive cache is purged after such a refusal as after
+  any other failure. An empty backend name and `default` share one key.
+
+  A replacement write that stalls past the guard expiry can still land after a
+  later request consumed another code and so restore that code; the release
+  check refuses the stalled request but cannot undo its write. Only atomic
+  consumption in the backend (`TOTPRecoveryCodeConsumer`) closes this.
+
+  Every instance shares Redis, so a code used concurrently is accepted once
+  across processes. A request waits up to 5 s for a concurrent holder and then
+  fails closed; after a holder died, recovery-code logins of that identity fail
+  until its guard expires. The gRPC authority answers these two refusals with
+  `UNAVAILABLE` (still in progress) and `ABORTED` (guard expired) and releases
+  the idempotency key, so a retry with the same key is accepted (see
+  [gRPC Authority APIs](../../grpc-api.md#recovery-code-consumption-conflicts)).
+  The guard does not cover writes that bypass Nauthilus; a backend that needs
+  that implements `TOTPRecoveryCodeConsumer`. The key names the backend and the
+  identity but not the [tenant](../../configuration/listeners-and-tenants.md),
+  because tenants that share a backend share its codes.
 
 A successful consume also invalidates the account cache. `PurgeCacheFor` evicts
 in-process positive backend authentication snapshots by identity as well as the

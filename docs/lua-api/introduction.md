@@ -295,6 +295,7 @@ The following request fields are supported
 | method                   | string | maybe    | HTTP method (e.g., "GET", "POST")                                 |
 | oidc\_cid                | string | maybe    | OIDC Client ID                                                    |
 | saml\_entity\_id         | string | maybe    | SAML Service Provider Entity ID                                   |
+| tenant                   | string | always   | Tenant that owns the request; `default` for the default tenant. Empty in the cache-flush hook |
 | grant\_type              | string | maybe    | OIDC grant/flow type (e.g. `authorization_code`, `device_code`)  |
 | oidc\_client\_name       | string | maybe    | Human-readable OIDC client name                                  |
 | redirect\_uri            | string | maybe    | OIDC redirect URI from current flow                              |
@@ -313,6 +314,14 @@ The following request fields are supported
 
 :::note
 TLS-related values may be retrieved from Nginx and as a fallback tried to be retrieved from HAproxy headers.
+:::
+
+:::note Tenants
+On a server with several [tenants](../configuration/listeners-and-tenants.md), `request.tenant` names the tenant of
+the request. Custom hooks receive the tenant of their listener (its pinned `tenant` or `default_tenant`) or of the
+Host-dispatched engine, never one from a caller header. `request.redis_prefix` stays the global `storage.redis.prefix`: Nauthilus does not qualify the keys a script
+builds. A script or hook that keeps per-tenant data in Redis must qualify its keys with `request.tenant` itself, for
+example `request.redis_prefix .. "custom:" .. request.tenant .. ":" .. request.username`.
 :::
 
 :::tip

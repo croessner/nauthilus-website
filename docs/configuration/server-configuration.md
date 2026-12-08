@@ -54,6 +54,45 @@ runtime:
 
 `min_tls_version` accepts `TLS1.2` and `TLS1.3`; unset values default to `TLS1.2`. `cipher_suites` only applies when TLS 1.2 is allowed. Nauthilus rejects TLS 1.3 cipher-suite names in this list because Go does not expose TLS 1.3 cipher-suite selection through `tls.Config.CipherSuites`. Leave the list empty when `min_tls_version: "TLS1.3"` is configured.
 
+#### Named HTTP Listeners
+
+`runtime.servers.http.listeners` replaces the single top-level listener with a map of named listeners. Each listener
+has its own `address`, its own `tls` block with the same fields as above, and serves only the route groups of its
+`roles` (`idp`, `auth`, `metrics`, `health`, `pprof`). An optional `default_tenant` names the tenant that
+authentication requests on that listener use when they do not name one; an optional `tenant` pins every request of
+the listener to one tenant and ignores the tenant the caller names. The two keys are mutually exclusive, see
+[Pinned listeners](listeners-and-tenants.md#pinned-listeners).
+
+```yaml
+runtime:
+  servers:
+    http:
+      trusted_proxies:
+        - "10.0.0.0/8"
+      listeners:
+        public:
+          address: "[::]:9443"
+          roles: [idp, auth, health]
+          tls:
+            enabled: true
+            cert: "/etc/nauthilus/tls/public.crt"
+            key: "/etc/nauthilus/tls/public.key"
+            min_tls_version: "TLS1.3"
+        internal:
+          address: "127.0.0.1:9080"
+          roles: [metrics, health, pprof]
+```
+
+- With `listeners` set, the top-level `runtime.servers.http.address` and the top-level `tls` block must be empty;
+  configuration validation rejects either of them. TLS is configured per listener.
+- `trusted_proxies`, `haproxy_v2`, and `http3` stay global and apply to every listener.
+- Without `listeners`, Nauthilus builds one implicit listener named `default` with all roles from the top-level
+  fields, so existing configurations keep working unchanged.
+- Changing listeners requires a restart.
+
+Roles, address-collision rules, and the tenant settings are described in
+[HTTP Listeners, Tenants, and Domains](listeners-and-tenants.md#http-listeners).
+
 ### Trusted Proxies and Client IP Resolution
 
 Forwarding headers are honored only when the direct TCP peer matches `runtime.servers.http.trusted_proxies`. For such a
@@ -223,6 +262,7 @@ runtime:
       authority:
         enabled: true
         address: "127.0.0.1:9444"
+        tenant: ""
         backend_refs:
           enabled: false
         tls:
@@ -237,6 +277,10 @@ runtime:
 The listener defaults to loopback. Plaintext gRPC is only valid on loopback addresses; non-loopback listeners require TLS. `min_tls_version` accepts `TLS1.2` and `TLS1.3` and defaults to `TLS1.2`. The gRPC listener always uses HTTP/2 ALPN and does not expose configurable cipher suites.
 
 `backend_refs.enabled` defaults to `false`. With that default, the listener registers only `nauthilus.auth.v1.AuthService` and does not create backend-reference state. Set it to `true` on an authority that serves remote Nauthilus edges; this also registers `nauthilus.identity.v1.IdentityBackendService` and requires a working Redis configuration at startup.
+
+`tenant` (default empty) pins every authority call to one [tenant](listeners-and-tenants.md#edge-and-authority) and
+ignores the `x-nauthilus-tenant` metadata of the callers. It must name `default` or a configured tenant and is
+validated even while the listener is disabled.
 
 #### Connection Ageing and Keepalive
 

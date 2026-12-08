@@ -134,6 +134,15 @@ runtime:
 
 Enabling backend references requires authority Redis. If Redis is unavailable or unconfigured, the authority listener fails during startup instead of silently exposing a partial split-deployment service. An `AuthService`-only authority can leave this option disabled, but it is not sufficient for the full remote edge profile documented here.
 
+## Tenants
+
+On an edge with [tenants](../listeners-and-tenants.md), the remote backend forwards a named tenant to the authority
+as gRPC metadata `x-nauthilus-tenant`. The default tenant is not sent, so single-tenant edges stay compatible with
+older authorities. The authority must define the same tenant names, at least the backend orders and OIDC clients the
+edge's requests reference, and each tenant's `totp_issuer`. An unknown or repeated tenant value fails on the authority
+with `INVALID_ARGUMENT`, unless the authority is pinned to one tenant with `runtime.servers.grpc.authority.tenant`;
+a pinned authority ignores the metadata. See [Split Identity Proxy](../identity-proxy.md#tenants).
+
 ## Authority Error Handling
 
 The edge never counts an authority transport error as an authentication failure. It classifies the gRPC status of the

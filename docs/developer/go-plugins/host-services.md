@@ -231,6 +231,11 @@ keys := redis.Keys().SameSlot(
 
 `Key` and `Keys` add the host prefix without destroying an existing hash tag. `SameSlot` preserves an already matching tag and rewrites mismatching tags to the requested one.
 
+The prefix is the global `storage.redis.prefix`; the key builder never adds a [tenant](../../configuration/listeners-and-tenants.md).
+A plugin that keeps per-tenant state must qualify its keys with the request's `RequestSnapshot.Tenant` (`default` for
+the default tenant), so equal account names of different tenants do not share state. The same applies to process-local
+`Cache(scope)` entries.
+
 ### Script registry
 
 Use stable names for host-managed Lua scripts:

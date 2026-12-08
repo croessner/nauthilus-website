@@ -125,6 +125,28 @@ If an auth policy selected `response_message.from: i18n`, Nauthilus resolves the
 content-language: de
 ```
 
+## Tenant Metadata
+
+On a server with several [tenants](configuration/listeners-and-tenants.md), an authority call names its tenant in the
+gRPC metadata `x-nauthilus-tenant`:
+
+```text
+x-nauthilus-tenant: acme
+```
+
+- Absent metadata means the implicit tenant `default`. Single-tenant callers send nothing.
+- An unknown tenant, or more than one `x-nauthilus-tenant` value, fails the call with `InvalidArgument`.
+- An authority pinned with `runtime.servers.grpc.authority.tenant` serves that tenant only and ignores the metadata,
+  even a repeated or unknown value; a value naming another tenant is logged at debug level. See
+  [Edge and authority](configuration/listeners-and-tenants.md#edge-and-authority).
+- The metadata is removed from the request metadata that policies and plugins see.
+
+The request then walks only the tenant's backends and uses its tenant-qualified caches. TOTP enrollment and validation
+on the authority use the TOTP issuer and skew of the tenant. An edge with a
+[`remote` backend](configuration/database-backends/remote.md) forwards a named tenant this way and omits the default
+tenant, so single-tenant edges stay compatible with older authorities. See
+[Edge and authority](configuration/listeners-and-tenants.md#edge-and-authority).
+
 ## AuthService
 
 ```proto
@@ -272,7 +294,12 @@ The `AttributeRequest` inside `ResolveUserRequest` lets the edge request specifi
 | `webauthn_credentials` | Public WebAuthn credential descriptors. |
 | `preferred_method` | Authority-selected preferred MFA method. |
 
-`WebAuthnCredential` contains credential id, public key, sign count, transports, backup flags, attestation type, display name, last-used timestamp, and raw JSON. It does not contain private key material.
+`WebAuthnCredential` contains credential id, public key, sign count, transports, backup flags, attestation type, display name, last-used timestamp, raw JSON, and relying-party ID (`rp_id`). It does not contain private key material.
+
+`rp_id` (field 11) names the WebAuthn relying party the credential was registered for. It is empty for credentials
+stored before Nauthilus recorded it; such credentials count for every relying party and are bound to the relying party
+of their next successful login. Nauthilus uses it to scope every passkey use to the relying party of the request
+tenant, see [Passkeys](configuration/listeners-and-tenants.md#passkeys). The authority stores and returns it unchanged.
 
 ## Backend References
 
@@ -332,6 +359,20 @@ status messages never contain wrapped diagnostic details.
 
 Earlier releases answered admission limits on `AuthService` with `INTERNAL`. Only the classified limits map to
 `RESOURCE_EXHAUSTED`; treat other statuses as their own category rather than as capacity exhaustion.
+
+### Recovery-Code Consumption Conflicts
+
+`IdentityBackendService.UseRecoveryCode` consumes codes of replacement-only backends, such as Lua, under a Redis guard
+per backend and identity (see [MFA Writes and Cached Identity State](developer/server-internals/mfa-cache-consistency.md)).
+Two guard outcomes are transport errors:
+
+| Condition | gRPC status | Meaning |
+| --- | --- | --- |
+| Another use of the same identity's recovery codes is still in progress after 5 s | `UNAVAILABLE` | Nothing was consumed. Retry later. |
+| The guard expired before or during the write-back of the remaining codes | `ABORTED` | The consumption failed closed and the code is refused. If the guard expired during the write-back, the code is used up anyway. |
+
+For both, the authority releases the idempotency key of the call, so a retry with the same `idempotency_key` is
+accepted instead of failing as a replay with `ALREADY_EXISTS`.
 
 ## Authority Scope Matrix
 

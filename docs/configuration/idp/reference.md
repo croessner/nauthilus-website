@@ -35,6 +35,7 @@ identity:
       rp_display_name: string
       rp_id: string
       rp_origins: [string]
+      related_origins: [string]
       authenticator_attachment: string
       resident_key: string
       user_verification: string
@@ -46,6 +47,10 @@ identity:
   oidc: { ... }
   saml: { ... }
 ```
+
+The global `identity` section is the implicit tenant `default`. Named tenants under `tenants.<name>.identity` override
+`oidc` (issuer, clients, signing keys, `enabled`), `saml`, `webauthn`, `totp_issuer` and `links`, and inherit the
+protocol settings. See [HTTP Listeners, Tenants, and Domains](../listeners-and-tenants.md#tenants).
 
 ## Important Migrations
 
@@ -66,6 +71,44 @@ identity:
 ## WebAuthn
 
 `identity.mfa.webauthn` controls the Relying Party configuration used during registration and login ceremonies.
+
+| Field | Meaning |
+| --- | --- |
+| `rp_display_name` | Relying-party name shown by the browser and authenticator. |
+| `rp_id` | Relying-party ID. A passkey works only for the relying party it was registered for. |
+| `rp_origins` | Origins that may run ceremonies for this relying party. |
+| `related_origins` | Additional origins on other registrable domains, announced through WebAuthn Related Origin Requests. |
+| `authenticator_attachment` | `platform` or `cross-platform`. |
+| `resident_key` | `discouraged`, `preferred`, or `required`. |
+| `user_verification` | `discouraged`, `preferred`, or `required`. |
+
+### Related Origins
+
+A passkey is bound to its `rp_id`. Login hosts below that domain can use it directly; hosts on other registrable
+domains need [WebAuthn Related Origin Requests](https://passkeys.dev/docs/advanced/related-origins/). List them in
+`related_origins`:
+
+```yaml
+identity:
+  mfa:
+    webauthn:
+      rp_id: example.com
+      rp_origins: [https://login.example.com]
+      related_origins: [https://login.example.net, https://login.example.org]
+```
+
+- Entries are bare `https` origins (`http` in developer mode only) without path or trailing slash, each listed once.
+- Related origins need a relying party, so `rp_id` must be set.
+- The relying party accepts both `rp_origins` and `related_origins`.
+- When related origins are configured, every IdP listener serves `GET /.well-known/webauthn` with
+  `{"origins": [...]}`, listing all accepted origins of the tenant its `Host` header selects.
+- Browsers fetch this document from `https://<rp_id>/.well-known/webauthn`. That host must reach the Nauthilus IdP,
+  either as an IdP domain itself or through a web server that proxies this one path with the `Host` header of an IdP
+  domain.
+- Browsers honor at most five distinct registrable domains; Nauthilus does not check this limit.
+
+Named tenants have their own relying party and never inherit the global `related_origins`. See
+[WebAuthn](../listeners-and-tenants.md#webauthn) for the tenant rules.
 
 ## MFA Assurance
 
@@ -123,6 +166,7 @@ Selected OIDC keys that are easy to miss:
 
 See:
 
+- [HTTP Listeners, Tenants, and Domains](../listeners-and-tenants.md)
 - [MFA Assurance Policy](mfa-assurance.md)
 - [OIDC](oidc.md)
 - [Operating OIDC Dynamic Client Registration](../../guides/oidc-dynamic-client-registration.md)

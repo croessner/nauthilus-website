@@ -146,6 +146,13 @@ eligible level-3 method.
 TOTP and recovery-code challenges share a per-identity budget of ten attempts in five minutes. See
 [Code verification attempt budget](../../guides/mfa-self-service.md#code-verification-attempt-budget).
 
+## Passkeys in Several Tenants
+
+With several [tenants](../listeners-and-tenants.md#passkeys), a passkey counts as a registered WebAuthn factor only for
+the relying party it was registered for. A passkey of another tenant's relying party is not an available second factor
+here: a user whose only second factor is such a passkey signs in with the password alone, unless `require_mfa` applies,
+which leads the user through enrollment for this tenant.
+
 ## Delayed First-factor Responses
 
 An OIDC client or SAML service provider may use `delayed_response: true` to avoid revealing the first-factor result until

@@ -1,7 +1,7 @@
 ---
 title: Admin Client
 description: Operate the protected Nauthilus REST API with the bundled Python client
-keywords: [Administration, REST API, OIDC, Cache, Brute Force, Sessions]
+keywords: [Administration, REST API, OIDC, Cache, Brute Force, Sessions, Tenants, WebAuthn]
 sidebar_position: 30
 ---
 
@@ -18,8 +18,9 @@ python3 contrib/client/nauthilus-admin.py --help
 ```
 
 The client supports token-cache inspection, OpenAPI download, cache flushes, brute-force administration, asynchronous
-job polling, OIDC session administration, reputation administration, read-only support history lookups, JSON
-authentication tests, and arbitrary management requests.
+job polling, OIDC session administration, WebAuthn device administration, reputation administration, read-only
+support history lookups, JSON authentication tests, and arbitrary management requests. On a multi-tenant server, the
+cache flush, brute-force listing, OIDC session, and WebAuthn commands accept a [tenant](#tenants).
 
 ## Authentication Configuration
 
@@ -32,7 +33,8 @@ Create a confidential OIDC client with the `client_credentials` grant. Each rout
 (see [OIDC Bearer Access](../rest-api.md#oidc-bearer-access-for-apiv1)); grant only the scopes of the commands the
 operator uses. `nauthilus:authenticate` is needed for `auth` tests and the OpenAPI download, `nauthilus:security_read`
 for listings, and `nauthilus:security_write` for flushes and session deletion; the wider `nauthilus:security` and
-`nauthilus:admin` include both security scopes.
+`nauthilus:admin` include both security scopes. The [WebAuthn device](#webauthn-devices) commands need
+`nauthilus:webauthn_read` to list and `nauthilus:webauthn_write` to delete; `nauthilus:admin` covers both.
 
 Example `/etc/nauthilus/admin-client.env`:
 
@@ -226,6 +228,73 @@ python3 contrib/client/nauthilus-admin.py \
 The option remains named `--token` for compatibility, but its value is the non-secret session-list `id`. Raw access
 tokens are not returned by the management API. Use the all-sessions delete operation for complete user-wide access and
 refresh-token revocation, including dynamic-client token families.
+
+### Tenants
+
+On a server with several [tenants](../configuration/listeners-and-tenants.md), `--tenant NAME` restricts
+`cache flush`, `cache flush-file`, `bruteforce list`, and `oidc sessions list|delete` to one tenant. `default` names
+the implicit default tenant. Without `--tenant`, these commands act on every tenant.
+
+```bash
+python3 contrib/client/nauthilus-admin.py \
+  cache flush alice@example.test --tenant acme
+
+python3 contrib/client/nauthilus-admin.py \
+  bruteforce list --account alice@example.test --tenant acme
+
+python3 contrib/client/nauthilus-admin.py \
+  oidc sessions delete alice --tenant acme
+```
+
+- A restricted flush removes only that tenant's account mappings, positive-cache entries, account brute-force state,
+  and OIDC tokens. Network buckets and bans of the flushed addresses are global and are flushed as before.
+- A restricted brute-force listing shows only that tenant's password-history addresses. Ban entries stay global.
+- The session commands see only that tenant's sessions. Without `--tenant`, the listing merges the sessions of all
+  tenants, and each session names its `tenant`.
+
+An unknown tenant is rejected with HTTP 400. On a
+[pinned listener](../configuration/listeners-and-tenants.md#pinned-listeners) these commands act on the pinned tenant
+only, with or without `--tenant`. `bruteforce flush` acts on network state and has no tenant option. See
+[Administrative requests](../configuration/listeners-and-tenants.md#administrative-requests) for the server side.
+
+### WebAuthn Devices
+
+`mfa webauthn` manages the WebAuthn devices of one user through the MFA backchannel, without a browser session:
+
+```bash
+# List the devices of a user.
+python3 contrib/client/nauthilus-admin.py mfa webauthn list alice@example.test
+
+# Delete one device, using the id returned by the list command.
+python3 contrib/client/nauthilus-admin.py \
+  mfa webauthn delete alice@example.test --device-id "$DEVICE_ID"
+
+# Delete every device of a user stored in the LDAP backend.
+python3 contrib/client/nauthilus-admin.py \
+  mfa webauthn delete alice@example.test --all --backend ldap
+
+# Look the user up in the tenant acme.
+python3 contrib/client/nauthilus-admin.py \
+  mfa webauthn list alice@acme.test --tenant acme
+```
+
+`list` shows each device with its `id`, name, relying party (`rp_id`, absent for older devices), last use, sign count,
+and authenticator metadata; key material is never returned. The `id` is the unpadded base64url encoding of the
+credential ID, the same ID the self-service portal shows. `delete` requires exactly one of `--device-id` and `--all`,
+so a missing device ID never deletes every device. An unknown device ID answers 404. After a removal, the cached
+WebAuthn user is dropped in every tenant and the positive cache of the identity is purged, so a removed device stops
+working at the next login.
+
+| Option | Meaning |
+| --- | --- |
+| `--backend` | MFA backend type: `lua`, `ldap`, or `plugin`. The server defaults to `lua`. |
+| `--backend-name` | Named backend instance. The server defaults to the default backend. |
+| `--tenant` | Tenant in which the user is looked up, sent as the `X-Nauthilus-Tenant` header. Without it, the server uses the tenant of the listener (`default_tenant`, else `default`). A pinned listener (`tenant`) ignores it and always uses its own tenant. |
+
+Unlike the commands above, `--tenant` here does not widen to every tenant when omitted: the identity always belongs to
+one tenant. The client always uses the default header name, even when the server renames it with
+`auth.request.headers.tenant`. Listing needs `nauthilus:webauthn_read`, deleting `nauthilus:webauthn_write`;
+`nauthilus:admin` covers both. The identity travels in the JSON body and never appears in URLs or access logs.
 
 ### Reputation
 

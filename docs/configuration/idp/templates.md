@@ -40,3 +40,32 @@ The recommended workflow is:
 3. keep your changes outside the application binary or container image
 
 This keeps UI customization separate from runtime logic and matches the current config-v2 structure.
+
+## Tenants
+
+Templates, static assets and language resources are shared by all tenants. Only the frontend links, the TOTP issuer
+and the WebAuthn display name are configured per tenant (see
+[HTTP Listeners, Tenants, and Domains](../listeners-and-tenants.md#tenants)).
+
+Every IdP page names its tenant in a meta tag next to the client name. The shipped `idp_header.html` renders:
+
+```html
+<meta content="{{ .IDPClientName }}" name="idp-client-name">
+<meta content="{{ .Tenant }}" name="idp-tenant">
+```
+
+The value is the tenant name, or `default` for the default tenant. Keep both tags when you customize the header, so
+scripts in your templates can give each tenant its own look and feel:
+
+```html
+<script nonce="{{ cspNonce . }}">
+  const tenant = document.querySelector('meta[name="idp-tenant"]')?.content ?? 'default';
+  document.documentElement.dataset.tenant = tenant;
+</script>
+<style>
+  html[data-tenant="acme"] { --brand-color: #c2410c; }
+</style>
+```
+
+The default Content Security Policy admits scripts only from the IdP itself or with the per-request nonce, so give
+inline scripts the `nonce="{{ cspNonce . }}"` attribute as the shipped templates do.

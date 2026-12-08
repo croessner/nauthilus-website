@@ -166,6 +166,9 @@ The production custom-hook builder currently populates only these `RequestSnapsh
 - `Username` from authenticated bearer `sub`;
 - `ClientIP`, `ClientPort`, and `ClientHost` from the request;
 - `OIDCCID` from the first non-empty bearer claim `client_id`, `azp`, then `sub`;
+- `Tenant` from the entry point: the pinned `tenant` of the listener, else the tenant of a Host-dispatched engine, else
+  the listener `default_tenant`, else `default`. The tenant header of the authentication API is not honored, because hooks have their own authorization;
+  see [HTTP Listeners, Tenants, and Domains](../../../configuration/listeners-and-tenants.md);
 - `Runtime.Authenticated` when a backchannel caller was authenticated, by a bearer token or a Basic credential. A Basic
   caller carries no bearer claims, so `Username` and `OIDCCID` stay empty for it.
 

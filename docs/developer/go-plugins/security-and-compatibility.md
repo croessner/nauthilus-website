@@ -33,12 +33,19 @@ Resolve the entire operational path:
 1. the configured artifact and detached signature paths are absolute;
 2. the loader resolves symlinks;
 3. the resolved artifact remains below a resolved allowed directory;
-4. checksum/signature verification succeeds;
+4. checksum/signature verification succeeds; with several signatures, every one of them;
 5. the signer reference and format match the trust store;
 6. the artifact carries exactly the host's native build identity (see below);
 7. only then may `plugin.Open` run.
 
 Do not make allowlisted directories writable by the runtime account. A valid signature is stronger than path ownership alone, but neither protects against a compromised private signing key or a malicious trusted build.
+
+Signatures use the Ed25519 formats `minisign` and `signify` or the post-quantum format `mldsa` (ML-DSA-87, FIPS 204,
+detached `<artifact>.mldsa` file whose signature binds the artifact digest and its trusted comment). A module may carry
+further signatures in its `signatures` list besides the primary `signature`/`signer` pair; each must reference a
+trusted signer of the same format, and one failing signature rejects the module. `plugins.required_signature_formats`
+makes a format mandatory for every module, which allows a staged move from Ed25519 to ML-DSA. See
+[Configure native Go plugins](../../configuration/native-go-plugins.md) for the configuration and the migration steps.
 
 ## Secret access
 

@@ -46,6 +46,9 @@ Related documents:
   `{` and the following `}` selects the Cluster slot.
 - "Sliding" TTL means the expiry is refreshed on every write. "Set once"
   means it is set when the key is created and never extended.
+- Key patterns show the implicit tenant `default`, whose keys are unchanged
+  by multi-tenancy. Section 1.7 describes how keys of named
+  [tenants](../../configuration/listeners-and-tenants.md) differ.
 
 ### 1.2 Hash Tags and Redis Cluster
 
@@ -154,6 +157,48 @@ one Redis database must not rely on the prefix to separate them.
 5. Encrypt values that contain credentials, tokens, or personal data, and
    use keyed digests for secret-derived key segments.
 6. Add the key to this document.
+7. Decide whether the state belongs to a tenant (section 1.7): build IdP
+   state from `config.IdentityKeyPrefix` and qualify account-scoped segments
+   with `accountcache.TenantScoped`.
+
+### 1.7 Tenants
+
+The default tenant keeps every key shown in this document. Named
+[tenants](../../configuration/listeners-and-tenants.md) change two kinds of
+keys. Network buckets, bans, verification leases, tolerations, and the
+address-wide password history stay global, because they protect the client
+network whatever tenant a request named.
+
+- **Identity state.** The IdP state of sections 3.7 to 3.12 (OIDC tokens,
+  codes, consents, device flow, DCR registrations, signing keys, browser
+  sessions and flows, SAML Single Logout) of a named tenant lives under
+  `<prefix>tenant:<name>:` instead of `<prefix>`, for example
+  `<prefix>tenant:acme:oidc:keys`. The prefix comes from
+  `config.IdentityKeyPrefix` (segment `IDPSection.IdentityKeySegment`,
+  literal `tenant:` in `identityKeySegmentPrefix`, `server/config/tenancy.go`).
+- **Account-scoped segments.** `accountcache.TenantScoped`
+  (`server/backend/accountcache/manager.go`) writes a named tenant's segment
+  as `<tenant>\x1f<value>`, where `\x1f` is the ASCII unit separator, which
+  cannot occur in tenant names. The default tenant keeps `<value>`.
+
+| Key | Named-tenant form |
+|---|---|
+| Account mapping field (section 3.3) | `<username>\|<protocol>\|<tenant>\x1f<oidc_client_id>` |
+| Positive cache (section 3.2) | `<prefix>UCP:<cache_name>:<tenant>\x1f<account>` |
+| Identity cache (section 3.2) | `<prefix>UCI:<cache_name>:<tenant>\x1f<username>` |
+| WebAuthn user cache (section 3.2) | `<prefix>webauthn:user:<tenant>\x1f<unique_user_id>` |
+| Account password history (section 3.1) | `<prefix>pw_hist:{<tenant>\x1f<account>:<rwp_ip>}:<tenant>\x1f<account>:<rwp_ip>` |
+| Address set of an account (section 3.1) | `<prefix>pw_hist_ips:<tenant>\x1f<account>` |
+| RWP window (section 3.1) | the login identity segment carries the qualified OIDC client; without a username: `...:<rwp_ip>:<tenant>\x1f<account>` |
+| Known networks and facts of a login (section 3.1) | `<login_identity>` carries the qualified OIDC client |
+| Pass-through login budget (section 3.1) | `<prefix>bf:aff:fail:{<lowercase(<tenant>\x1f<username>)>}` and its `:holders` hash |
+
+A WebAuthn credential change drops the cached WebAuthn user of the identity
+in every tenant (`backend.DeleteWebAuthnFromRedisInAllTenants`), because
+tenants may share the backend that changed. The affected-account index holds
+plain account names for all tenants. The recovery consume guard (section
+3.4) names the backend and the identity but no tenant, because tenants that
+share a backend share its recovery codes.
 
 ## 2. Key Overview
 
@@ -195,6 +240,7 @@ in section 3.
 | Auth caches | `<prefix>webauthn:user:<unique_user_id>` | HASH | positive cache TTL (1h) |
 | Account mapping | `<prefix>user:{<shard>}` (256 shards) | HASH | none |
 | MFA | `<prefix>mfa:attempt:{<sha256_hex(identity)>}` | STRING | 300 s, set once |
+| MFA | `<prefix>recovery_consume:<sha256_hex(backend, name, identity)>` | STRING | guard TTL (62 s with defaults), renewed once |
 | Admin jobs | `<prefix>async:job:<job_id>` | HASH | negative cache TTL (1h) |
 | Statistics | `<prefix>counter_<INSTANCE_NAME>` | HASH | none |
 | OIDC tokens | `<prefix>oidc:subject:{<subject_slot>}:epoch` | STRING | none |
@@ -324,11 +370,13 @@ Derivations:
   `auth.controls.brute_force.ip_scoping.rwp_ipv6_cidr` is greater than 0.
   `<tol_ip>`: the same rule with `ip_scoping.tolerations_ipv6_cidr`
   (`server/ipscoper`).
-- `<account>`: the resolved backend account name, not hashed.
+- `<account>`: the resolved backend account name, not hashed. In the
+  password-history keys, the RWP fallback, and `pw_hist_ips` of a named
+  tenant it is `<tenant>\x1f<account>` (section 1.7).
 - `<pw_hash>`: the prepared password hash (section 1.3).
 - `<login_identity>`: the account-mapping field of the typed login,
   `<username>|<protocol>|<oidc_cid>` (`accountcache.GetAccountMappingField`,
-  section 3.3).
+  section 3.3); for a named tenant `<oidc_cid>` is `<tenant>\x1f<oidc_cid>`.
 - `<affinity_network>`: the client IP masked with
   `auth.controls.brute_force.ip_scoping.affinity_ipv4_cidr` (default 24) or
   `affinity_ipv6_cidr` (default 56), the `affinity` scope context of
@@ -485,6 +533,11 @@ Value layout:
 The positive-cache write is a plain pipeline (`HSET`, `EXPIRE`), not a
 transaction.
 
+For a named tenant, the `<account>`, `<username>`, and `<unique_user_id>`
+segments of these keys are tenant-qualified (section 1.7), so equal account
+names of different tenants never share cached state. `UCI:epoch` stays
+prefix-wide.
+
 ### 3.3 Account Mapping
 
 Authentication records which backend account a submitted login name maps to,
@@ -502,7 +555,10 @@ Value layout: field `<username>|<protocol>|<oidc_client_id>`
 (`accountcache.GetAccountMappingField`; the OIDC client ID is empty outside
 OIDC); value = account name (several account attribute values are sorted and
 joined with `:`). The user flush also removes a legacy bare `<username>`
-field that no current writer creates.
+field that no current writer creates. A named tenant writes the field as
+`<username>|<protocol>|<tenant>\x1f<oidc_client_id>` (section 1.7); the shard
+still follows `<username>`, so one `HSCAN MATCH <username>|*` finds the fields
+of every tenant. The legacy bare field belongs to the default tenant.
 
 ### 3.4 MFA Attempt Budget
 
@@ -512,6 +568,13 @@ account identity. A slot is reserved atomically before any verifier runs.
 | Key pattern | Type | TTL / lifetime | Code | Purpose |
 |---|---|---|---|---|
 | `<prefix>mfa:attempt:{<sha256_hex(identity)>}` | STRING | 300 s (`mfaAttemptWindow`), set by the `INCR` that creates the key; a fixed window | `ConsumeMFAAttempt`, `mfaAttemptScript` (`server/core/mfa_attempts.go`); literal `mfa:attempt:` | Account-wide MFA code budget, limit 10 per window (`mfaAttemptLimit`). The identity is the IdP selection identity reference or, for the gRPC authority, the unique user ID or account name. IP, method, and challenge are not part of it. Success does not reset the budget. |
+| `<prefix>recovery_consume:<sha256_hex(backend, name, identity)>` | STRING | twice the larger of `runtime.timeouts.lua_script` and `runtime.timeouts.lua_backend` plus 2 s, at least 10 s (62 s with the defaults); `SET NX` with that expiry, renewed once by its holder before the write-back | `recoveryConsumeGuardKey`, `recoveryConsumeGuardTTLFor` (`server/core/recovery_consume_guard.go`), `rediscli.TokenLock`; constant `recoveryConsumeGuardKeyInfix` | Recovery consume guard of one identity in one replacement-only backend (for example Lua), so a recovery code used concurrently on any instance is accepted once. The digest is SHA-256 over `<backend type>\x1f<effective backend name>\x1f<identity>`, where the identity is the unique user ID, else the account, else the request username; account names never appear in the key. An empty backend name and `default` share one key. No tenant is part of the key, because tenants that share a backend share its codes. Released only by its holder. See [MFA Writes and Cached Identity State](../server-internals/mfa-cache-consistency.md). |
+
+Value of `recovery_consume:*`: the holder's random token (`crypto/rand.Text`).
+Renewal (`ExtendIfTokenMatches`) and release (`UnlockIfTokenMatches`) act only
+while the key still carries that token, so a guard that expired and passed to
+another request is never touched. Backends with atomic consumption
+(`TOTPRecoveryCodeConsumer`: LDAP and native plugin backends) do not use the guard.
 
 ### 3.5 Administrative Flush and Async Jobs
 
@@ -522,6 +585,15 @@ flush the OIDC tokens of every flushed account
 (`TokenFlusher.FlushAccountTokens`, section 3.7), and delete the
 brute-force keys of section 3.1. Async variants record their state in Redis;
 `GET .../async/jobs/:jobId` reads it.
+
+Without a `tenant` field the cache flush removes this state in every tenant.
+With one, it removes only the tenant's account-mapping fields and the
+accounts they map to, its positive-cache entries, its account brute-force
+keys, and its OIDC tokens (the tenant forms of section 1.7); the legacy bare
+mapping field belongs to the default tenant. The network buckets and bans of
+the flushed history addresses are global and are flushed as before, and an
+account leaves the affected-account index only when no other tenant still
+has history for it.
 
 | Key pattern | Type | TTL / lifetime | Code | Purpose |
 |---|---|---|---|---|
@@ -999,7 +1071,8 @@ three paths:
 | `AddToSetAndExpire` | KEYS[1] set; ARGV member, TTL s | none in Go (only uploaded) | `SADD` and `EXPIRE` together. Bundled Lua plugins upload their own script under the same name. |
 | `RecordTolerationEvent` | KEYS `bf:tr:*:P`, `bf:tr:*:N`; ARGV now, window, `positive`/`negative`, member, negative cap | `recordTolerationEvent` | Adds the event, trims both sets to the window, caps the negative set, and refreshes both TTLs as one unit. |
 | `AddToSetAndExpireLimit` | KEYS[1] `pw_hist:*`; ARGV hash, TTL s, max entries | `saveFailedPasswordHash` | Capacity check, `SADD`, and `EXPIRE` must not interleave, or the bound could be exceeded. |
-| `UnlockIfTokenMatches` | KEYS[1] lock; ARGV expected token | `releaseRefreshLock` (`releaseRefreshLockScript`, run with `redis.NewScript`), `bruteforce.ReleaseVerificationLease` (`bf:verify:*`, token = request GUID) | Compare-and-delete lock release. |
+| `UnlockIfTokenMatches` | KEYS[1] lock; ARGV expected token | `rediscli.TokenLock.Release` (`server/rediscli/token_lock.go`): `releaseRefreshLock` (edge token-cache lock), `bruteforce.ReleaseVerificationLease` (`bf:verify:*`, token = request GUID), the recovery consume guard (`recovery_consume:*`) | Compare-and-delete lock release. |
+| `ExtendIfTokenMatches` | KEYS[1] lock; ARGV expected token, new expiry ms | `rediscli.TokenLock.Renew`: the recovery consume guard before its write-back | Compare-and-`PEXPIRE`, so a holder confirms it still owns the lock and keeps it for the next step. |
 | `RWPSlidingWindowCheck` | KEYS[1] `bf:rwp:allow:*`; ARGV hash, now, TTL, max (unused) | `isRepeatingWrongPassword`, pre-auth prefetch | Purges expired members, then tests the hash. It writes (`ZREMRANGEBYSCORE`), so it runs on the write handle. |
 | `AffinityCommit` | KEYS budget set and its `:holders` hash; ARGV member, generation, score, window | `bruteforce.Affinity.Commit` | For a held member it checks the generation, deletes the holder field, and writes the current score; a reused committed member is only refreshed while it exists. A stale hold commits nothing. |
 | `AffinityRelease` | KEYS budget set and its `:holders` hash; ARGV member, generation | `bruteforce.Affinity.release` | Decrements the holders while the generation matches and removes the member with its last holder; a committed member or a stale hold changes nothing. |

@@ -9,6 +9,12 @@ sidebar_position: 6
 
 All optional typed backend interfaces on this page are connected to current production IdP, API, backchannel, gRPC, or WebAuthn flows. They are not placeholder declarations. If a selected backend does not implement the interface required by an operation, the host maps it to an unknown/unsupported backend outcome. Returned errors and recovered panics become temporary backend failures.
 
+Operators also manage the MFA state of plugin backends through the [MFA backchannel](../../../rest-api.md#mfa-backchannel)
+with `"backend": "plugin"` (and `backend_name` for a named backend instance). Deleting TOTP and recovery codes and every
+WebAuthn operation, including the device list and delete routes, reach the interfaces below. Because the plugin creates
+TOTP secrets and recovery codes itself, the host refuses calls that carry a caller-selected secret or caller-selected
+codes: `POST /totp` and `POST /totp/recovery-codes` answer `409 Conflict`, and enrollment goes through the IdP portal.
+
 ## Password and account backend
 
 ### `BackendAuthRequest`
@@ -158,6 +164,8 @@ type WebAuthnCredential struct {
     AAGUID         string
     Attestation    string
     Authenticator  string
+    Name           string
+    RPID           string
     SignCount      uint32
     BackupState    bool
     BackupEligible bool
@@ -173,11 +181,20 @@ type WebAuthnCredential struct {
 | `AAGUID` | Authenticator attestation GUID text. |
 | `Attestation` | Attestation type/metadata text used by the host. |
 | `Authenticator` | Authenticator name/type text. |
+| `Name` | Device name the user gave the credential in the self-service portal. |
+| `RPID` | WebAuthn relying-party ID the credential was registered for. Empty for credentials stored before Nauthilus recorded it. |
 | `SignCount` | Signature counter. Updates must preserve anti-cloning semantics. |
 | `BackupState` | Credential is currently backed up. |
 | `BackupEligible` | Credential is eligible for backup/sync. |
 
 The public API does not perform field-level WebAuthn validation. The plugin/backend must preserve IDs and keys exactly and enforce storage constraints.
+
+A `WebAuthnBackend` stores every `WebAuthnCredential` field and returns it unchanged, including `Name` and `RPID`.
+Credentials belong to the user in the backend, not to a [tenant](../../../configuration/listeners-and-tenants.md):
+tenants that share a backend see the same credentials. The host uses `RPID` to offer, list, and change only the
+credentials of the relying party that serves a request. An empty `RPID` marks a credential stored before Nauthilus
+recorded it; such a credential counts for every relying party until the host binds it to the relying party of its next
+successful login. See [Passkeys](../../../configuration/listeners-and-tenants.md#passkeys).
 
 ### Request and result structs
 

@@ -86,6 +86,7 @@ runtime:
       authority:
         enabled: false
         address: "127.0.0.1:9444"
+        tenant: ""
         backend_refs:
           enabled: false
 
@@ -407,6 +408,7 @@ auth:
       client_host: ""
       client_id: "X-Client-ID"
       oidc_cid: "X-OIDC-CID"
+      tenant: "X-Nauthilus-Tenant"
       ssl: "X-SSL"
       ssl_session_id: "X-SSL-Session-ID"
       ssl_verify: "X-SSL-Client-Verify"
@@ -693,6 +695,7 @@ identity:
       rp_id: "localhost"
       rp_origins:
         - "https://localhost"
+      related_origins: []
       authenticator_attachment: ""
       resident_key: "discouraged"
       user_verification: "preferred"
@@ -800,6 +803,11 @@ identity:
       request_timeout: 3s
       max_participants: 64
       back_channel_max_retries: 1
+
+tenancy:
+  strict_hosts: false
+
+tenants: {}
 ```
 
 `runtime.servers.mcp`, `observability.diagnostics.operations`, `identity.oidc.hosted_resources`, and
@@ -826,6 +834,78 @@ Only direct peers listed in `runtime.servers.http.trusted_proxies` may supply fo
 and client-port headers. When a trusted peer sends `X-Forwarded-For`, every header line is evaluated and `X-Real-IP` is
 ignored; see [Trusted Proxies and Client IP Resolution](server-configuration.md#trusted-proxies-and-client-ip-resolution). When request decompression middleware is enabled, the expanded gzip, Brotli, or Zstandard body
 is capped at 1 MiB before handler parsing.
+
+`identity.mfa.webauthn.related_origins` is empty in the reference example; it lists the extra origins of
+[WebAuthn Related Origin Requests](listeners-and-tenants.md#related-origins). `auth.request.headers.tenant` names the
+header that selects the tenant of an `/api/v1/auth/*` or `/api/v1/mfa-backchannel/*` request.
+
+## Optional Listeners and Tenants
+
+The reference example uses the single top-level HTTP listener and no named tenants. The following optional fragment
+shows the alternative shape with named listeners and one tenant. It replaces the top-level
+`runtime.servers.http.address` and `tls` keys, which must be empty once `listeners` is set; the other
+`runtime.servers.http` keys, including `trusted_proxies`, `haproxy_v2`, and `http3`, stay where they are. The `idp`
+role requires `identity.frontend.enabled: true`, and every backend in a tenant order must also exist in the global
+`auth.backends.order`. See [HTTP Listeners, Tenants, and Domains](listeners-and-tenants.md) for every field and rule.
+
+```yaml
+runtime:
+  servers:
+    http:
+      listeners:
+        public:
+          address: "[::]:9443"
+          roles: [idp, auth, health]
+          tls:
+            enabled: true
+            cert: "/etc/nauthilus/tls/public.crt"
+            key: "/etc/nauthilus/tls/public.key"
+            min_tls_version: "TLS1.3"
+        auth:
+          address: "10.0.0.5:9080"
+          roles: [auth]
+          default_tenant: "acme"
+        auth-acme:
+          address: "10.0.0.5:9081"
+          roles: [auth]
+          tenant: "acme"
+        internal:
+          address: "127.0.0.1:9080"
+          roles: [metrics, health, pprof]
+
+tenancy:
+  strict_hosts: true
+
+tenants:
+  acme:
+    domains:
+      - "login.acme.example"
+    identity:
+      oidc:
+        issuer: "https://login.acme.example"
+        signing_keys:
+          - id: "acme-2026"
+            key_file: "/etc/nauthilus/keys/acme-oidc.pem"
+            algorithm: "RS256"
+            active: true
+        clients: []
+      webauthn:
+        rp_id: "login.acme.example"
+        rp_display_name: "ACME"
+        rp_origins:
+          - "https://login.acme.example"
+        related_origins: []
+      totp_issuer: "ACME"
+      links:
+        terms_of_service_url: "https://acme.example/terms"
+        privacy_policy_url: "https://acme.example/privacy"
+        password_forgotten_url: "https://acme.example/password-reset"
+    auth:
+      backends:
+        order:
+          - "cache"
+          - "ldap"
+```
 
 ## Split Edge/Authority Profiles
 

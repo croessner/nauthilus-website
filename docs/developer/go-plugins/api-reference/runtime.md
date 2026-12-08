@@ -95,6 +95,7 @@ type RequestSnapshot struct {
     LocalPort         string
     OIDCCID           string
     SAMLEntityID      string
+    Tenant            string
     AuthLoginAttempt  uint
     TLS               TLSInfo
     Diagnostics       RequestDiagnostics
@@ -129,6 +130,7 @@ type RequestSnapshot struct {
 | `LocalPort` | Local listener port, if supplied; hook adapter leaves empty. |
 | `OIDCCID` | OIDC client correlation ID. Hook bearer authentication derives it from `client_id`, then `azp`, then `sub` when available. |
 | `SAMLEntityID` | SAML entity ID on applicable paths; hook adapter leaves empty. |
+| `Tenant` | [Tenant](../../../configuration/listeners-and-tenants.md) that owns the request; `default` for the default tenant and for single-tenant deployments, never empty in production adapters. The hook adapter sets the tenant of the listener or Host-dispatched engine, never one from a caller header. Host caches and the Redis key builder do not qualify keys by tenant; a plugin that keeps per-tenant state must include `Tenant` in its own keys. |
 | `AuthLoginAttempt` | Current authentication attempt counter; hook adapter leaves zero. |
 | `TLS` | Normalized TLS data. Auth adapter broadly supplies it; hook adapter currently leaves it zero. |
 | `Diagnostics` | Current bounded outcome metadata; hook adapter leaves zero. |

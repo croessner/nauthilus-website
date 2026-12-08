@@ -134,6 +134,8 @@ Evidence:
 
 - [ ] Redis is not publicly reachable.
 - [ ] Redis authentication and TLS are configured where applicable.
+- [ ] HTTP and gRPC listeners use `min_tls_version: "TLS1.3"` wherever all clients support it. Only TLS 1.3 negotiates
+      the hybrid post-quantum key exchange (X25519MLKEM768) that Go enables by default.
 - [ ] Redis ACLs follow least privilege.
 - [ ] `runtime.servers.http.trusted_proxies` is explicitly configured (no broad trust).
 
@@ -146,6 +148,9 @@ Evidence:
 
 - [ ] No secrets in repository or plaintext deployment artifacts.
 - [ ] OIDC signing keys have a rotation process and owner.
+- [ ] New signing keys and certificates (OIDC, SAML, TLS) use RSA-3072 or larger, or ECDSA P-384, not P-256 or
+      Ed25519. Current US government guidance flags 256-bit elliptic curves and names these sizes as the base.
+      Automatic OIDC key rotation generates RSA-3072 keys.
 - [ ] Client secrets have rotation and revocation procedures.
 
 Evidence:
@@ -157,7 +162,12 @@ Evidence:
 
 - [ ] Service runs non-root (`run_as_user`, `run_as_group`) where supported.
 - [ ] Optional debug endpoints (for example pprof) are disabled in production.
+- [ ] With [named HTTP listeners](../configuration/listeners-and-tenants.md#http-listeners), the `metrics` and `pprof`
+      roles are served only by an internal listener, never by a public one.
 - [ ] Only required endpoints are enabled.
+- [ ] Native Go plugins load with `plugins.verification_policy: signature_required` and carry post-quantum ML-DSA
+      signatures, enforced through `plugins.required_signature_formats` (for example `[minisign, mldsa]` during the
+      migration, then `[mldsa]`). See [Migrating to ML-DSA signatures](../configuration/native-go-plugins.md#migrating-to-ml-dsa-signatures).
 
 Evidence:
 
@@ -210,6 +220,30 @@ Evidence:
 
 - [ ] Assessment report attached
 - [ ] Tracking ticket list attached
+
+## 14. Tenants and Domains
+
+Applies when `tenants` are configured. See [Hosting Several Tenants](multi-tenancy.md).
+
+- [ ] Every login domain is listed under exactly one tenant.
+- [ ] `tenancy.strict_hosts: true` is set unless unknown hosts should reach the IdP of the default tenant. It answers
+      the IdP routes of hosts that no tenant lists with `421`, keeps the default tenant's own hosts (issuer, SAML
+      entity, configured WebAuthn origins), and leaves health and authentication routes reachable under any `Host`.
+- [ ] The reverse proxy in front of IdP listeners preserves the original `Host` header. IdP listeners select the tenant
+      by `Host` only and never trust `X-Forwarded-Host`.
+- [ ] Callers whose tenant the network decides reach a listener pinned with `tenant`, so they cannot name another
+      tenant; other callers send `X-Nauthilus-Tenant` or rely on a listener `default_tenant`.
+- [ ] A gRPC authority that serves one tenant only is pinned with `runtime.servers.grpc.authority.tenant`.
+- [ ] Management credentials are treated as cross-tenant: a pinned listener restricts the tenant of administrative
+      requests, not what the credential may do elsewhere.
+- [ ] Tenants that share a user backend either select their own entries through `%{tenant}`, or the shared TOTP
+      secrets and recovery codes are accepted.
+- [ ] Edges and the authority of a distributed identity proxy define the same tenants.
+
+Evidence:
+
+- [ ] Tenant and listener config snapshot attached
+- [ ] Reverse proxy config and unknown-host test (`421`) attached
 
 ## Sign-off
 

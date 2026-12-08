@@ -66,8 +66,25 @@ TTL behavior comes from:
 a UCP entry is stored in the encrypted value, never in the key. Native plugin namespaces start with a NUL byte, which a
 printable-ASCII `cache_name` cannot contain, so they never collide with an operator-configured cache name.
 
+### Tenant-qualified Keys
+
+Named [tenants](../listeners-and-tenants.md) qualify their account-related keys with the tenant name and the separator
+`\x1f` (ASCII unit separator), so equal account names of different tenants never share cached state:
+
+| Cache | Default tenant | Named tenant |
+|---|---|---|
+| Account mapping (field of the user hash) | `<username>\|<protocol>\|<oidc_cid>` | `<username>\|<protocol>\|<tenant>\x1f<oidc_cid>` |
+| Positive password cache (UCP) | `<prefix>UCP:<cache_name>:<account>` | `<prefix>UCP:<cache_name>:<tenant>\x1f<account>` |
+| Identity lookup cache (UCI) | `<prefix>UCI:<cache_name>:<username>` | `<prefix>UCI:<cache_name>:<tenant>\x1f<username>` |
+| WebAuthn user cache | `<prefix>webauthn:user:<unique_user_id>` | `<prefix>webauthn:user:<tenant>\x1f<unique_user_id>` |
+
+The default tenant keeps the unqualified keys, so single-tenant deployments are unaffected. A WebAuthn credential
+change drops the cached WebAuthn user in every tenant, because tenants may share the backend that changed.
+
 The user-cache flush API removes the UCP entries of all configured namespaces, including native plugin namespaces, and
 rotates the identity cache generation. See [Identity Lookup Cache](../server-configuration.md#identity-lookup-cache).
+With the optional `tenant` field, the flush removes only that tenant's account mappings and positive-cache entries; see
+[Administrative requests](../listeners-and-tenants.md#administrative-requests).
 
 Cache lookups of the typed authentication providers stay within their backend family: `authn/builtin/ldap_backend` and
 `authn/builtin/lua_backend` keep a configured cache-first `auth.backends.order` and accept only entries of their own

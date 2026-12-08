@@ -76,6 +76,8 @@ Nauthilus provides a wide range of features, including:
 - Brute force attack protection
 - Realtime blackhole list (RBL) checking
 - Native Identity Provider (OIDC Authorization Code, Device Code, and Client Credentials) and SAML2 for Single Sign-On
+- Multi-tenancy: several identity tenants on their own domains, each with its own OIDC, SAML, WebAuthn, and TOTP
+  identity and backend subset ([Hosting Several Tenants](../guides/multi-tenancy.md))
 - Extensibility through Lua scripts and the versioned native Go plugin API
 - Comprehensive monitoring via Prometheus metrics
 

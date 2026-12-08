@@ -65,3 +65,23 @@ auth:
 Remote backends are intended for edge instances that authenticate and resolve identity through a private Nauthilus authority over gRPC. A strict edge configuration usually has `auth.backends.order: [remote]` and no local LDAP or Lua backend credentials.
 
 Native plugin selectors must be fully qualified and refer to a component that was registered successfully at startup. The base backend handles password verification and account listing; the same component may implement independent typed TOTP, recovery-code, WebAuthn, and public-MFA-state interfaces. A missing ordered native backend is a configuration/startup error rather than an implicit fallback.
+
+## Tenant Backend Order
+
+A named [tenant](../listeners-and-tenants.md) can restrict the backends its requests walk with
+`tenants.<name>.auth.backends.order`. Every entry must also exist in the global `auth.backends.order`; without a tenant
+order, the tenant walks the global order. The default tenant always uses the global order.
+
+```yaml
+auth:
+  backends:
+    order: [cache, ldap, ldap(acme)]
+
+tenants:
+  acme:
+    auth:
+      backends:
+        order: [cache, ldap(acme)]
+```
+
+See [Hosting Several Tenants](../../guides/multi-tenancy.md#step-3-add-the-backend-of-the-tenant).

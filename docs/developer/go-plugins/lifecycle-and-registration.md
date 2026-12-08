@@ -295,9 +295,9 @@ was rejected elsewhere). Neither log nor metric contains config values or error 
 configured values as well.
 
 Only the opaque module `config` subtree is reloadable through this interface. Module additions/removals and changes to
-identity, path, checksum, signature, signer, optionality, stop timeout, capability allowlist, hook authorization,
-compatibility allowlists, `positive_password_cache`, trust, allowed directories, or verification policy require a process
-restart.
+identity, path, checksum, signature, signer, additional `signatures`, optionality, stop timeout, capability allowlist,
+hook authorization, compatibility allowlists, `positive_password_cache`, trust, allowed directories, verification
+policy, or `required_signature_formats` require a process restart.
 
 ## Shutdown
 

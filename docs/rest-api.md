@@ -177,6 +177,7 @@ Examples:
 - `auth.request.headers.login_attempt`
 - `auth.request.headers.password_encoded`
 - `auth.request.headers.oidc_cid`
+- `auth.request.headers.tenant`
 
 The examples below still use the default header names such as `Auth-User`, `Auth-Pass`, and `Auth-Protocol`.
 
@@ -196,6 +197,32 @@ runtime:
 ```
 
 The Basic authentication endpoint is different from `auth.backchannel.basic_auth`. Backchannel Basic auth protects management routes. `/api/v1/auth/basic` is an authentication protocol endpoint and is only present when the binary was built with `-tags auth_basic_endpoint`; `runtime.servers.http.disabled_endpoints.auth_basic` only has an effect for that tagged binary.
+
+## Tenant of a Request
+
+On a server with several [tenants](configuration/listeners-and-tenants.md), requests to `/api/v1/auth/*` and to the
+[MFA backchannel](#mfa-backchannel) `/api/v1/mfa-backchannel/*` select their tenant in this order:
+
+1. the `tenant` of a [pinned listener](configuration/listeners-and-tenants.md#pinned-listeners), which ignores the
+   header (a header naming another tenant is logged at debug level);
+2. else the header named by `auth.request.headers.tenant` (default `X-Nauthilus-Tenant`);
+3. else the `default_tenant` of the [listener](configuration/listeners-and-tenants.md#http-listeners) that received
+   the request;
+4. else the implicit tenant `default`.
+
+An unknown tenant gets `400 Bad Request`. On a listener that serves the IdP by `Host`, the tenant of that host wins,
+and a header that names another tenant gets `400`. The header is removed from the request metadata that policies and
+plugins see; Lua scripts read the tenant as `request.tenant`, native Go plugins as `RequestSnapshot.Tenant`. Custom
+hooks ignore the header and use the listener tenant. Administrative requests on a pinned listener act on its tenant
+only, see [Tenant-Restricted Administration](#tenant-restricted-administration). A deployment without tenants needs
+none of this.
+
+```text
+X-Nauthilus-Tenant: acme
+```
+
+Administrative requests can be restricted to one tenant, see [Tenant-Restricted Administration](#tenant-restricted-administration).
+For a complete setup, see [Hosting Several Tenants](guides/multi-tenancy.md).
 
 ## Header Authentication Example
 
@@ -246,8 +273,8 @@ The current route scopes are:
 | Cache flush, brute-force flush (synchronous and `/async`), and OIDC session deletion | `nauthilus:security_write`; the wider `nauthilus:security` and `nauthilus:admin` include it. |
 | Asynchronous job status (`GET /api/v1/async/jobs/{jobId}`) | `nauthilus:security_read` or `nauthilus:security_write`; the wider `nauthilus:security` and `nauthilus:admin` include both. |
 | Add/delete TOTP or recovery-code state (`/api/v1/mfa-backchannel/*`) | `nauthilus:mfa_write` or `nauthilus:admin`. |
-| Read WebAuthn credential descriptors (`/api/v1/mfa-backchannel/*`) | `nauthilus:webauthn_read` or `nauthilus:admin`. |
-| Save/update/delete WebAuthn credentials (`/api/v1/mfa-backchannel/*`) | `nauthilus:webauthn_write` or `nauthilus:admin`. |
+| Read WebAuthn credential descriptors and list WebAuthn devices (`/api/v1/mfa-backchannel/*`) | `nauthilus:webauthn_read` or `nauthilus:admin`. |
+| Save/update/delete WebAuthn credentials and delete WebAuthn devices (`/api/v1/mfa-backchannel/*`) | `nauthilus:webauthn_write` or `nauthilus:admin`. |
 | Support history (`/api/v1/support/authentication-attempts/search`, `.../detail`, `/api/v1/support/bruteforce-bans/search`) | `nauthilus:history_read` or `nauthilus:history_detail` only; both release the same complete data since 4.2.1; see [Support Authentication History](guides/support-authentication-history.md). |
 | Operational diagnostics, log overview, and log events (`POST /api/v1/support/operations/diagnostics`, `.../log-overview`, `.../log-events`) | `nauthilus:operations_read` only; see [Read-only Support Access over MCP](guides/support-mcp-access.md). |
 | Next segment of a large support answer (`POST /api/v1/support/responses/segment`, since 4.2.1) | The scope of the operation that produced the answer; see [Read-only Support Access over MCP](guides/support-mcp-access.md). |
@@ -379,6 +406,7 @@ for client-secret guessing. Limit their exposure with network controls and upstr
   "sessions": [
     {
       "id": "a stable SHA-256-derived session identifier",
+      "tenant": "default",
       "client_id": "example-web",
       "user_id": "alice",
       "username": "alice@example.test",
@@ -397,6 +425,97 @@ The `id` is derived from the stored access-token reference and is safe to displa
 `id` to the single-session delete route as its historical `{token}` path parameter. Dynamic-client bearer material is
 never exposed by the list operation. The all-sessions delete route revokes both static and dynamic access and refresh
 state for the user and is the correct operation for complete user-wide revocation.
+
+Each session names the `tenant` whose identity state holds it (`default` for the implicit default tenant). Without a
+`tenant` query parameter, the list merges the sessions of all tenants and both delete routes act in every tenant. With
+`?tenant=<name>`, all three routes `/api/v1/oidc/sessions/{user_id}[/{token}]` act only on the sessions of that
+tenant; an unknown tenant gets `400`.
+
+## Tenant-Restricted Administration
+
+Without a tenant, administrative requests act on every [tenant](configuration/listeners-and-tenants.md#administrative-requests).
+These requests accept an optional tenant (`default` names the implicit default tenant); an unknown tenant gets `400`:
+
+| Request | Tenant | Effect of a tenant |
+| --- | --- | --- |
+| `DELETE /api/v1/cache/flush` and `DELETE /api/v1/cache/flush/async` | `tenant` field in the JSON body | Removes only the tenant's account mappings and the accounts they map to, its positive-cache entries, its account brute-force state, and its OIDC tokens. Network buckets and bans of the flushed history addresses are global and are flushed as before. The synchronous result names the `tenant`. |
+| `POST /api/v1/bruteforce/list` | `tenant` field in the JSON body | Restricts the password-history addresses of the listed accounts to that tenant; accounts without history in it keep an empty list. Ban entries stay global. |
+| `GET` and `DELETE /api/v1/oidc/sessions/{user_id}[/{token}]` | `tenant` query parameter | Lists, deletes, or flushes only the sessions of that tenant. |
+
+```json
+{
+  "user": "alice@example.test",
+  "tenant": "acme"
+}
+```
+
+On a [pinned listener](configuration/listeners-and-tenants.md#pinned-listeners) these requests always act on the
+pinned tenant, also without a filter: the field or parameter is ignored, a value naming another tenant is logged at
+debug level, and the result of the synchronous flush names the pinned tenant.
+
+The network-based brute-force flush (`/api/v1/bruteforce/flush`) has no tenant field and stays network-wide on a pinned
+listener. The [admin client](guides/admin-client.md#tenants) exposes all of this as `--tenant`.
+
+## MFA Backchannel
+
+`/api/v1/mfa-backchannel/*` changes the MFA state of one identity for machine-to-machine callers, with Basic or Bearer
+caller authentication and the [route scopes](#oidc-bearer-access-for-apiv1) above. It never uses browser-session state.
+The target identity belongs to the [tenant of the request](#tenant-of-a-request).
+
+A request names the identity in its JSON body (`username`; `GET /webauthn/credential` takes the same fields as query
+parameters) and may select the backend that stores the factors:
+
+| Field | Meaning |
+| --- | --- |
+| `backend` | Backend type: `lua` (default), `ldap`, or `plugin` for a [native Go plugin backend](developer/go-plugins/api-reference/backends.md). Case-insensitive; any other value gets `400`. |
+| `backend_name` | Named backend instance; empty selects the default instance. |
+| `external_session_id` | Optional correlation ID. |
+
+The identity is admitted through the same lookup as other MFA operations, and the operation runs only against the
+exact backend that admitted it. An identity that cannot be admitted, or that resolves to another backend than the
+requested one, gets `500`.
+
+Native plugin backends create TOTP secrets and recovery codes themselves. For them, `POST /totp` and
+`POST /totp/recovery-codes`, which carry a caller-selected secret or codes, answer `409 Conflict`; enroll through the
+IdP portal instead. Deleting TOTP and recovery codes and all WebAuthn operations work for every backend type.
+
+### WebAuthn Devices
+
+Operators list and delete the registered WebAuthn devices of one identity without a browser session:
+
+| Route | Scope, any-of | Body | Answer |
+| --- | --- | --- | --- |
+| `POST /api/v1/mfa-backchannel/webauthn/devices/list` | `nauthilus:webauthn_read`, `nauthilus:admin` | `username`, optional `backend`, `backend_name` | `{"username": ..., "devices": [...]}` |
+| `DELETE /api/v1/mfa-backchannel/webauthn/devices` | `nauthilus:webauthn_write`, `nauthilus:admin` | as above, plus exactly one of `device_id` or `"all": true` | `{"status": "ok", "deleted": <n>}` |
+
+The identity travels in the body, so it never appears in URLs or access logs. The device ID is the unpadded base64url
+encoding of the WebAuthn credential ID, the same ID the self-service portal shows.
+
+```json
+{
+  "username": "alice@example.test",
+  "backend": "ldap",
+  "device_id": "the id returned by the list route"
+}
+```
+
+Each listed device carries `id`, `name`, `rp_id` (the relying party it was registered for; absent for devices stored
+before Nauthilus recorded it), `last_used` (absent when never used), `sign_count`, `aaguid`, `attestation_type`,
+`transports`, `backup_eligible`, `backup_state`, and `clone_warning`. Key material is never returned. A device appears
+once, even when the backend stores several versions of it.
+
+Deletion rules:
+
+- The request must name exactly one of `device_id` and `"all": true`, so a missing device ID never deletes every
+  device; the list route refuses both fields. A violation gets `400`, as does a malformed device ID.
+- Every stored version of the device ID is removed. An unknown device ID gets `404`.
+- If the backend fails, the `500` answer reports in `deleted` the devices removed before the failure.
+
+After any removal, the cached WebAuthn user of the identity is dropped in every tenant and its positive cache is
+purged, so a removed device stops working at the next login instead of after `positive_cache_ttl`. The older
+`/api/v1/mfa-backchannel/webauthn/credential` mutations invalidate the same way. The
+[admin client](guides/admin-client.md#webauthn-devices) wraps both routes as `mfa webauthn list` and
+`mfa webauthn delete`.
 
 ## Request Decompression Boundary
 

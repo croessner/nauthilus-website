@@ -114,6 +114,29 @@ auth:
             max_depth: 1
 ```
 
+## Tenants in a Shared Directory
+
+When several [tenants](../listeners-and-tenants.md) share one directory, select each tenant's entries through the macro
+`%{tenant}`, which holds the request tenant (`default` for the default tenant):
+
+```yaml
+auth:
+  backends:
+    ldap:
+      search:
+        - protocol:
+            - imap
+            - oidc
+          base_dn: "ou=people,dc=example,dc=com"
+          filter:
+            user: "(&(objectClass=inetOrgPerson)(uid=%L{user})(o=%{tenant}))"
+```
+
+The macro works in every filter, including the searches that locate the entry of an MFA write. Tenants that resolve the
+same entry share its stored TOTP secret and recovery codes. Alternatively, give a tenant its own named pool and list it
+in `tenants.<name>.auth.backends.order`. See [Macros](macros.md#tenant-macro) and
+[Hosting Several Tenants](../../guides/multi-tenancy.md#alternative-one-shared-directory).
+
 ## Identity Lookup Cache
 
 Passwordless identity lookups (`mode=no-auth` and the gRPC `LookupIdentity` call) can be served from an opt-in Redis
@@ -130,7 +153,8 @@ storage:
 The identity cache (UCI) is independent of the positive password cache (UCP): it never carries password evidence and
 does not need a `cache` entry in `auth.backends.order`. Identity lookups that are eligible for it bypass the
 process-local group membership cache, so a cache miss always resolves current groups from LDAP. Password and IdP
-requests keep the existing behavior. A user flush makes all identity entries under the Redis prefix cold. See
+requests keep the existing behavior. Named tenants qualify the cache key, so equal usernames of different tenants
+never share an entry. A user flush makes all identity entries under the Redis prefix cold. See
 [Identity Lookup Cache](../server-configuration.md#identity-lookup-cache) for invalidation and security details.
 
 ## Notes
@@ -155,3 +179,7 @@ requests keep the existing behavior. A user flush makes all identity entries und
 ## WebAuthn Credential Updates
 
 When a WebAuthn credential is updated (for example after a sign-in updates its counter), Nauthilus deletes the exact old attribute value and adds the new value in one LDAP modify operation. The bind identity used for MFA writes therefore needs permission to delete values of the configured WebAuthn credential attribute, not only to add them.
+
+The stored credential JSON carries the relying-party ID the passkey was registered for as `rpId`. Nauthilus uses it to
+offer a passkey only to its own tenant's relying party; credentials stored before Nauthilus recorded it have no `rpId`
+and are bound at their next successful login. See [Passkeys](../listeners-and-tenants.md#passkeys).

@@ -59,6 +59,26 @@ auth:
             cache_name: "identity"
 ```
 
+## Tenants
+
+Every Lua backend call receives the request [tenant](../listeners-and-tenants.md) as `request.tenant`, or `default`
+for the implicit default tenant. This includes password verification, account listing, and the TOTP, recovery-code,
+and WebAuthn commands. A backend that serves several tenants from one store selects their records with it:
+
+```lua
+function nauthilus_backend_verify_password(request)
+    local tenant = request.tenant -- "default" or the tenant name
+    -- look up request.username among the records of this tenant
+end
+```
+
+`request.redis_prefix` stays the global prefix; qualify per-tenant Redis keys with `request.tenant` yourself.
+
+The WebAuthn credential JSON that Nauthilus passes in `request.webauthn_credential` carries the relying-party ID the
+passkey was registered for as `rpId`. Store and return the JSON unchanged, so Nauthilus can offer each passkey only to
+its own tenant's relying party. See [WebAuthn (FIDO2) Management](../../lua-api/backend.md#webauthn-fido2-management)
+and [Passkeys](../listeners-and-tenants.md#passkeys).
+
 ## Lua Policy Extension Example
 
 ```yaml

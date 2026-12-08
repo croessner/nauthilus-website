@@ -20,6 +20,11 @@ The current configuration file is organized into these root sections:
 - `identity`
 - `policy`
 - `plugins`
+- `tenancy` (optional)
+- `tenants` (optional)
+
+`tenancy` and `tenants` host several identity tenants on their own domains. Without them, the global `identity`
+section is the only tenant and nothing changes. See [HTTP Listeners, Tenants, and Domains](listeners-and-tenants.md).
 
 This is a breaking redesign. Legacy root sections such as `server`, `ldap`, `lua`, `idp`, `realtime_blackhole_lists`, `relay_domains`, `brute_force`, `backend_server_monitoring`, and `cleartext_networks` are not part of the current public model anymore.
 
@@ -71,6 +76,7 @@ Examples of canonical paths:
 
 - [Includes](includes.md): split config across multiple files
 - [Runtime, Observability, and Storage](server-configuration.md): process, listeners, HTTP behavior, logs, tracing, metrics, Redis
+- [HTTP Listeners, Tenants, and Domains](listeners-and-tenants.md): `runtime.servers.http.listeners`, `tenancy`, `tenants`
 - [Split Identity Proxy Configuration](identity-proxy.md): distributed edge/authority deployments with remote backends
 - [RBL Control](realtime-blackhole-lists.md): `auth.controls.rbl`
 - [TLS Enforcement / Cleartext Allowlist](cleartext-networks.md): `auth.controls.tls_encryption.allow_cleartext_networks`
@@ -87,6 +93,7 @@ Examples of canonical paths:
 - [Identity](idp/index.md)
 - [Full Configuration Example](full-example.md)
 - [Config v2 Migration Guide](../guides/config-v2-migration.md)
+- [Hosting Several Tenants](../guides/multi-tenancy.md)
 
 ## Minimal Example
 

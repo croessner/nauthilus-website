@@ -103,6 +103,12 @@ This means a file value such as `storage.redis.primary.address: "${REDIS_ADDRESS
 
 Placeholders do not expand map keys. They also do not expand `includes` paths, patch `path` fields, or YAML structure. If you need a dynamic value inside a map, keep the key static and put the placeholder in the value.
 
+Named maps such as `runtime.servers.http.listeners` and `tenants` follow this rule: keep the listener and tenant
+names in the file and set the values that differ per deployment through placeholders, for example
+`address: "${NAUTHILUS_HTTP_LISTEN_ADDRESS}"` below a listener. `NAUTHILUS_RUNTIME_SERVERS_HTTP_ADDRESS` overrides
+only the top-level `runtime.servers.http.address`, which must stay empty once listeners are configured; do not set it
+in such a deployment. See [HTTP Listeners, Tenants, and Domains](listeners-and-tenants.md).
+
 ## Loader-Only Roots
 
 These top-level keys are loader mechanics, not runtime roots:

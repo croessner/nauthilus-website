@@ -339,6 +339,27 @@ The authority checks OAuth scopes independently from the edge `allowed_operation
 
 Grant only the scopes the edge actually needs.
 
+## Tenants
+
+An edge that hosts several [tenants](listeners-and-tenants.md) forwards the tenant of each remote call to the
+authority as gRPC metadata `x-nauthilus-tenant`. The default tenant is not sent, so single-tenant edges stay
+compatible with older authorities. The authority treats absent metadata as `default` and rejects an unknown or
+repeated value with `InvalidArgument`. An authority pinned with `runtime.servers.grpc.authority.tenant` ignores the
+metadata and serves only its tenant, which suits one authority per tenant.
+
+The authority must therefore define:
+
+- the same tenant names as the edge;
+- at least the tenant backend orders and OIDC clients that the edge's requests reference;
+- the `totp_issuer` of each tenant, because TOTP enrollment and validation on the authority use the TOTP issuer and
+  skew of the forwarded tenant.
+
+WebAuthn credentials exchanged over the identity contract carry `rp_id`, the relying party they were registered for.
+Nauthilus offers, lists, and changes only the credentials of the relying party of the request tenant. Credentials
+stored before Nauthilus recorded the relying party have an empty `rp_id`; they count for every relying party and are
+bound to the relying party of their next successful login. See
+[Shared user backends](listeners-and-tenants.md#shared-user-backends).
+
 ## Redis Separation
 
 Use separate Redis instances or hard network separation:

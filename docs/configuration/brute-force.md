@@ -634,6 +634,54 @@ answered with HTTP `503` `Account mapping lookup failed`; the asynchronous varia
 releases silently flushed only the literal name in that case. A retry is safe. The flush also no longer removes the
 mapping fields and accounts of other users whose login names start with the flushed name followed by `|`.
 
+## Tenants
+
+With [tenants](listeners-and-tenants.md), brute-force protection splits its state into network state and account
+state.
+
+| State | Scope |
+|---|---|
+| Network buckets, bans, verification leases, tolerations, and the address-wide password history | Global. They protect the client network, whatever tenant the request named. |
+| Account-scoped password history (`pw_hist:{<tenant>\x1f<account>:<ip>}:...`) | Tenant-qualified. |
+| Address set of an account (`pw_hist_ips:<tenant>\x1f<account>`) | Tenant-qualified. |
+| Repeating-wrong-password window of a request without a username | Tenant-qualified. |
+| Pass-through login budget of the [account affinity](#account-affinity-pass-through) | Tenant-qualified. |
+
+Account state is qualified like the positive cache, so equal account names of different tenants never share it. The
+default tenant keeps its existing keys, so a deployment without named tenants sees no change. Affinity windows, known
+networks, and known facts of a named login follow its account-mapping field, which is tenant-qualified already.
+
+The [affected-account index](#affected-accounts) holds plain account names. Its listing shows the addresses of all
+tenants, its maintenance keeps a name while any tenant still has history for it, and the administrative user flush
+removes the account state of every tenant.
+
+### Restricting management requests to one tenant
+
+`POST /api/v1/bruteforce/list` accepts an optional `tenant` field (`default` names the implicit default tenant):
+
+```json
+{
+  "accounts": ["alice@example.test"],
+  "tenant": "acme"
+}
+```
+
+- A restricted listing shows only the tenant's password-history addresses. Accounts stay listed with an empty list
+  when they have no history in that tenant, because the index cannot tell which tenant an expired history belonged to.
+- Ban entries stay global.
+- With `account_resolution: account_mapping`, login names resolve only through the tenant's own account mappings.
+- An unknown tenant is answered with HTTP `400`. Without `tenant`, the listing covers every tenant.
+
+The user cache flush (`/api/v1/cache/flush` and its `/async` variant) accepts the same optional `tenant` field. A
+restricted flush removes only the tenant's account mappings and the accounts they map to, its positive-cache entries,
+its account brute-force state, and its OIDC tokens. The network buckets and bans of the flushed history addresses are
+global and are flushed as before. The account leaves the affected-account index only when no other tenant still has
+history for it.
+
+The network-based brute-force flush (`/api/v1/bruteforce/flush`) has no tenant field. The
+[admin client](../guides/admin-client.md) exposes the tenant restriction as `--tenant` for `cache flush`,
+`cache flush-file`, and `bruteforce list`.
+
 ## Policy Attributes
 
 When a checkpoint schedules `authn/builtin/brute_force`, Nauthilus exports both global brute-force facts and generated per-bucket facts. Bucket names become policy-safe identifier segments:

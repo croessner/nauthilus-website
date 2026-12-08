@@ -540,6 +540,22 @@ For every additional edge instance:
 
 Then test that an OIDC or WebAuthn flow can start on one edge and complete on another.
 
+## Tenants
+
+With [tenants](../configuration/listeners-and-tenants.md), configure them on the edges and on the authority:
+
+- The edge's remote backend forwards a named tenant to the authority as gRPC metadata `x-nauthilus-tenant`. The
+  default tenant is not sent, so single-tenant edges stay compatible with older authorities.
+- The authority defines the same tenant names, and at least the backend orders and OIDC clients that the edge's
+  requests reference. An unknown or repeated tenant fails with `InvalidArgument`.
+- An authority that serves one tenant only can be pinned with `runtime.servers.grpc.authority.tenant`; it then ignores
+  the tenant metadata of every edge.
+- The authority also needs each tenant's `totp_issuer`, because TOTP enrollment and validation there use the TOTP
+  issuer and skew of the forwarded tenant.
+
+See [Hosting Several Tenants](multi-tenancy.md) for the setup and
+[Edge and authority](../configuration/listeners-and-tenants.md#edge-and-authority) for the reference.
+
 ## Operational Checklist
 
 Use this checklist before exposing the deployment:
@@ -562,6 +578,8 @@ Use this checklist before exposing the deployment:
 - [ ] OIDC/SAML clients point to the edge.
 - [ ] WebAuthn RP ID and origins match the public edge URLs.
 - [ ] Multi-edge continuity has been tested.
+- [ ] With tenants, edges and the authority define the same tenant names, backend orders, OIDC clients, and
+      `totp_issuer`.
 - [ ] Authority outage behavior is understood and fails closed for MFA mutations.
 
 ## Troubleshooting
@@ -616,3 +634,5 @@ Treat this as a fail-closed condition. The user should restart the login flow. D
 - [gRPC Authority APIs](../grpc-api.md)
 - [OIDC Configuration](../configuration/idp/oidc.md)
 - [SAML2 Configuration](../configuration/idp/saml2.md)
+- [HTTP Listeners, Tenants, and Domains](../configuration/listeners-and-tenants.md)
+- [Hosting Several Tenants](multi-tenancy.md)

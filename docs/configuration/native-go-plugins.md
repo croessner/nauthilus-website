@@ -1,7 +1,7 @@
 ---
 title: Native Go Plugins
 description: Configure, verify, load, observe, reload, and operate native Nauthilus Go plugins
-keywords: [Go plugins, configuration, checksum, minisign, capabilities, Nauthilus]
+keywords: [Go plugins, configuration, checksum, minisign, ML-DSA, capabilities, Nauthilus]
 sidebar_position: 42
 ---
 
@@ -52,6 +52,7 @@ plugins:
 | Field | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `verification_policy` | string | `when_present` | Global artifact verification policy for configured modules. |
+| `required_signature_formats` | list | empty | Signature formats every module must carry; requires `signature_required`. See [Several signatures per module](#several-signatures-per-module). |
 | `allowed_dirs` | list of absolute paths | none | Directories from which plugin artifacts may be loaded. At least one is required when modules are configured. |
 | `trust.signers` | list | empty | Trusted detached-signature identities. |
 | `opaque_identifier_tagger` | mapping | absent | Host-owned HMAC keys for `Host.OpaqueIdentifierTagger()`; see [Opaque identifier keys](#opaque-identifier-keys). |
@@ -82,7 +83,7 @@ Verification happens before `plugin.Open`. A mismatch prevents the module from b
 
 ### Detached signatures
 
-Nauthilus accepts minisign- and signify-style Ed25519 detached signatures:
+Nauthilus accepts minisign- and signify-style Ed25519 detached signatures and post-quantum ML-DSA signatures:
 
 ```yaml
 plugins:
@@ -103,14 +104,100 @@ plugins:
 Signer rules:
 
 - `id` must match `[a-z0-9][a-z0-9_-]{0,127}` and be unique.
-- `format` must be `minisign` or `signify`.
+- `format` must be `minisign`, `signify`, or `mldsa`.
 - configure exactly one of `public_key` and `public_key_file`;
 - `public_key_file` must be absolute;
 - the module's signature format must match the trusted signer format;
 - `signature` uses `<format>:<absolute-path>` and requires `signer`;
 - `signer` without `signature` is invalid.
 
-The loader validates signer identity and, for minisign data, the trusted-comment signature. Keep private signing material outside configuration and image layers.
+The loader validates signer identity and, for minisign and ML-DSA data, the trusted comment. Keep private signing material outside configuration and image layers.
+
+### Signature formats
+
+| Format | Algorithm | Signature file | Notes |
+| --- | --- | --- | --- |
+| `minisign` | Ed25519 over BLAKE2b-512 (or raw) | `<artifact>.minisig` | Also verifies the trusted-comment signature. |
+| `signify` | Ed25519 | any path | No trusted comment. |
+| `mldsa` | ML-DSA-87 (FIPS 204) | `<artifact>.mldsa` | Post-quantum; signs the artifact digest and the trusted comment. |
+
+The `mldsa` format signs `SHA-512(artifact) || trusted comment` with ML-DSA-87 (NIST security category 5, the CNSA 2.0
+level) under the context string `nauthilus-plugin-artifact-v1`, so one signature binds the artifact and its trusted
+comment. Signing is hedged (randomized) as FIPS 204 recommends. The key ID is the first 8 bytes of SHA-256 over the
+public key encoding, the same derivation as for the Ed25519 build keys.
+
+An `mldsa` public key file has one `untrusted comment:` line followed by base64 of `"M8" || key id (8 bytes) ||
+ML-DSA-87 public key (2592 bytes)`. An `.mldsa` signature file has an `untrusted comment:` line, base64 of
+`"M8" || key id || ML-DSA-87 signature (4627 bytes)`, and a single `trusted comment:` line. The private key is the
+base64-encoded 32-byte ML-DSA seed.
+
+### Several signatures per module
+
+A module may carry more than one detached signature. The `signature`/`signer` pair stays the primary signature;
+`signatures` lists further signatures, each with its own trusted signer:
+
+```yaml
+plugins:
+  verification_policy: signature_required
+  required_signature_formats: [minisign, mldsa]
+  allowed_dirs:
+    - /usr/local/lib/nauthilus/plugins
+  trust:
+    signers:
+      - {id: build-2026, format: minisign, public_key_file: /usr/share/nauthilus/plugin-keys/build-2026.pub}
+      - {id: build-2026-pq, format: mldsa, public_key_file: /usr/share/nauthilus/plugin-keys/build-2026-mldsa.pub}
+  modules:
+    - name: geoip
+      path: /usr/local/lib/nauthilus/plugins/geoip.so
+      signature: minisign:/usr/local/lib/nauthilus/plugins/geoip.so.minisig
+      signer: build-2026
+      signatures:
+        - signature: mldsa:/usr/local/lib/nauthilus/plugins/geoip.so.mldsa
+          signer: build-2026-pq
+```
+
+- Every configured signature must verify; one failing signature rejects the module (fail closed).
+- Each entry must reference a trusted signer of the same format, and no signature file may be listed twice.
+- `required_signature_formats` names the formats every module must carry a signature of. It requires
+  `verification_policy: signature_required`, and each format may be listed once. Without it any one supported format
+  is enough.
+
+### Migrating to ML-DSA signatures
+
+Move from Ed25519 to ML-DSA in three steps, each a configuration change followed by a restart:
+
+1. **Accept either.** Publish `.mldsa` signatures next to the `.minisig` files, add the `mldsa` trusted signer, and add
+   the `mldsa` entry under each module's `signatures`. Leave `required_signature_formats` unset. Ed25519-only modules
+   keep loading.
+2. **Require both.** Set `required_signature_formats: [minisign, mldsa]` once every module carries both signatures. A
+   module with only one of them is rejected at configuration validation.
+3. **Require ML-DSA only.** Set `required_signature_formats: [mldsa]`. The Ed25519 signature may then be dropped; make
+   the `mldsa` entry the primary `signature`/`signer` pair or keep it in `signatures`.
+
+Step 2 keeps the Ed25519 signature as a second, independent check during the transition: a module loads only when both
+signatures verify.
+
+### Signing tool
+
+The repository ships the `nauthilus-plugin-sign` helper (`server/pluginloader/cmd/nauthilus-plugin-sign`). Its
+`keygen`, `public-key`, and `sign` commands take `--format minisign|mldsa` (default `minisign`):
+
+```sh
+# Generate an ML-DSA-87 key; prints NAUTHILUS_PLUGIN_MLDSA_SIGNING_KEY_B64=..., the key ID, and the public key text.
+GOEXPERIMENT=runtimesecret go run ./server/pluginloader/cmd/nauthilus-plugin-sign keygen --format mldsa \
+  --comment "nauthilus plugin build key 2026 ml-dsa"
+
+# Derive the public key text again from a stored private key file.
+GOEXPERIMENT=runtimesecret go run ./server/pluginloader/cmd/nauthilus-plugin-sign public-key --format mldsa \
+  --private-key-file /secure/plugin-mldsa.key
+
+# Sign an artifact; writes geoip.so.mldsa unless --signature names another path.
+GOEXPERIMENT=runtimesecret go run ./server/pluginloader/cmd/nauthilus-plugin-sign sign --format mldsa \
+  --private-key-file /secure/plugin-mldsa.key --artifact geoip.so
+```
+
+The printed public key is not secret; configure it as a trusted signer. Keep the private seed out of configuration and
+image layers.
 
 ## Artifact staging directory
 
@@ -173,6 +260,7 @@ at `/var/lib/nauthilus/tmp`, and set `TMPDIR` to that path. Size `sizeLimit` for
 | `checksum` | string | empty | restart | Optional or required SHA-256 reference, depending on policy. |
 | `signature` | string | empty | restart | Detached signature reference. |
 | `signer` | string | empty | restart | Trusted signer ID for `signature`. |
+| `signatures` | list | empty | restart | Further detached signatures, each with `signature` and `signer`; see [Several signatures per module](#several-signatures-per-module). |
 | `optional` | boolean | `false` | restart | Allows a module load/start failure to be recorded without making the module itself required. |
 | `stop_timeout` | duration | host shutdown budget | restart | Per-module upper bound inside the outer shutdown context; negative values are invalid. |
 | `allow_capabilities` | list | empty | restart | Explicit sensitive capabilities granted to this instance. |
@@ -458,7 +546,7 @@ executable and the client tools are intentionally shipped in the stable image al
 the image path `/usr/local/lib/nauthilus/plugins/`; custom plugins may live in any absolute directory listed in
 `allowed_dirs`.
 
-All bundled artifacts are built with the same native artifact identity as the server. Release and features/debug image builds require signed bundled plugins. Detached `.minisig` files are placed beside the `.so` files. Configure the public build key as a trusted signer; never copy the private seed into the runtime image.
+All bundled artifacts are built with the same native artifact identity as the server. Release and features/debug image builds require signed bundled plugins. Detached `.minisig` files are placed beside the `.so` files. When the ML-DSA build key is available to the image build as well, each plugin also gets an `.mldsa` signature beside it. Configure the public build keys as trusted signers; never copy the private seeds into the runtime image.
 
 ## Runtime debug selection
 
@@ -538,11 +626,11 @@ The following changes require a process restart:
 
 - adding or removing a module;
 - any `config` change of a module whose plugin does not implement `ReloadablePlugin`, and keys that a plugin reports as restart-bound;
-- changing module `name`, `type`, `path`, `checksum`, `signature`, `signer`, `optional`, `stop_timeout`, `allow_capabilities`, or `positive_password_cache`;
+- changing module `name`, `type`, `path`, `checksum`, `signature`, `signer`, `signatures`, `optional`, `stop_timeout`, `allow_capabilities`, or `positive_password_cache`;
 - changing module `hooks` authorization;
 - changing module `compatibility.metrics` or `compatibility.trace_scopes`;
 - changing `opaque_identifier_tagger` or replacing a referenced key file;
-- changing `verification_policy`, `allowed_dirs`, or trusted signers;
+- changing `verification_policy`, `required_signature_formats`, `allowed_dirs`, or trusted signers;
 - replacing the `.so` file;
 - changing the API version or shared Go build contract.
 

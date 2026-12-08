@@ -26,11 +26,22 @@ This replaces the older split where IdP-related options were spread across `idp`
 
 - `identity.session`: remember-me/session behavior
 - `identity.frontend`: templates, assets, links, localization, security headers
-- `identity.mfa`: TOTP and WebAuthn settings
+- `identity.mfa`: TOTP and WebAuthn settings, including WebAuthn related origins
 - `identity.mfa_policy`: global mapping from MFA methods to assurance levels
 - `identity.oidc`: native OpenID Connect provider, including hosted resources such as the read-only MCP support
   endpoint
 - `identity.saml`: native SAML IdP
+
+## Tenants
+
+The global `identity` section is the implicit tenant `default`. One process can host further identity tenants under
+`tenants.<name>`, each bound to its own domains with its own OIDC issuer, clients and signing keys, SAML entity,
+WebAuthn relying party, TOTP issuer and frontend links. Named tenants inherit the protocol settings of `identity`, such
+as token lifetimes, scopes and MFA policy, but never its issuer, clients, signing keys or SAML service providers.
+IdP listeners select the tenant by the `Host` header. A deployment without `tenants` behaves as before.
+
+See [HTTP Listeners, Tenants, and Domains](../listeners-and-tenants.md) and
+[Hosting Several Tenants](../../guides/multi-tenancy.md).
 
 ## Example
 
@@ -76,6 +87,7 @@ identity:
 
 ## Related Pages
 
+- [HTTP Listeners, Tenants, and Domains](../listeners-and-tenants.md)
 - [MFA Assurance Policy](mfa-assurance.md)
 - [OIDC](oidc.md)
 - [Hosted Resources](oidc.md#hosted-resources)

@@ -19,6 +19,9 @@ The current configuration root is:
 
 - `identity.oidc`
 
+`identity.oidc` configures the implicit tenant `default`. Named tenants under `tenants.<name>.identity.oidc` have
+their own issuer, clients and signing keys; see [Named Tenants](#named-tenants).
+
 ## Endpoints
 
 - `GET /.well-known/openid-configuration`
@@ -423,6 +426,60 @@ identity:
           - "webauthn"
         required_mfa_level: 2
 ```
+
+## Signing Keys
+
+Each `identity.oidc.signing_keys` entry has an `id`, the PEM key inline (`key`) or as a file (`key_file`), an
+`algorithm` (`RS256` by default, or `EdDSA`), and `active` to mark the key that signs new tokens.
+
+With `auto_key_rotation: true`, Nauthilus generates signing keys itself and keeps them in Redis.
+`key_rotation_interval` (default `24h`) sets how often the active key is replaced, and `key_max_age` (default `168h`)
+the maximum age of a generated key. An interval that is not shorter than the maximum age is replaced by half the
+maximum age.
+
+| Source | RSA key size |
+| --- | --- |
+| Automatic key rotation | 3072 bits |
+| `nauthilus --gen-oidc-key` | 4096 bits by default; change it with `--key-bits` |
+| Configured static keys | Unchanged; Nauthilus keeps the size of the key you configure |
+
+```sh
+nauthilus --gen-oidc-key > /etc/nauthilus/keys/oidc.pem
+nauthilus --gen-oidc-key --key-bits 3072 > /etc/nauthilus/keys/oidc-3072.pem
+```
+
+:::tip Choosing keys
+Use at least RSA-3072 for new static keys and prefer `RS256` over `EdDSA`. Current US government guidance on
+cryptography flags 256-bit elliptic curves, Ed25519 included, and names RSA-3072 or P-384 as the base size for signing
+roots.
+:::
+
+## Named Tenants
+
+The global `identity.oidc` section is the implicit tenant `default`. A named tenant under `tenants.<name>` has its own
+issuer, clients and signing keys and never inherits those of the global section. It inherits the protocol settings
+instead, such as token lifetimes, scopes, consent and key rotation. Its tokens, codes, consents, generated signing keys
+and dynamic client registrations live in its own Redis namespace, and JWTs are checked for the issuer of the serving
+tenant before any token state is read. Hosted resources are served only by the default tenant.
+
+```yaml
+tenants:
+  acme:
+    domains: [login.acme.example]
+    identity:
+      oidc:
+        issuer: https://login.acme.example
+        signing_keys:
+          - id: acme-2026
+            key_file: /etc/nauthilus/keys/acme-oidc.pem
+            algorithm: RS256
+            active: true
+        clients: [...]
+```
+
+IdP listeners select the tenant by the `Host` header, so each tenant answers discovery, JWKS and the protocol endpoints
+on its own domains. See [HTTP Listeners, Tenants, and Domains](../listeners-and-tenants.md) for the reference and
+[Hosting Several Tenants](../../guides/multi-tenancy.md) for a step-by-step setup.
 
 ## Restricted Native Dynamic Client Registration
 

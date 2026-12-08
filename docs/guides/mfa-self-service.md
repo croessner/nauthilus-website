@@ -1,7 +1,7 @@
 ---
 title: MFA Self-Service Portal
 description: User and operator flow for signing in, enrolling, and managing TOTP, WebAuthn, and recovery codes
-keywords: [MFA, 2FA, Self-Service, TOTP, WebAuthn, Recovery Codes, Sessions]
+keywords: [MFA, 2FA, Self-Service, TOTP, WebAuthn, Recovery Codes, Sessions, Tenants]
 sidebar_position: 8
 ---
 
@@ -151,6 +151,25 @@ The portal entry is restartable; protected continuations are not.
 
 The portal's restart message may tell the user to reopen 2FA self-service from their application. Applications should
 link to the portal home, not preserve a prior `flow` or `ceremony` query string.
+
+## Several tenants
+
+With several [tenants](../configuration/listeners-and-tenants.md), each tenant with an `rp_id` is its own WebAuthn
+relying party, and a passkey works only for the relying party it was registered for. Tenants that list the same user
+backend still read the same stored factors, so the portal scopes passkeys to the relying party of the serving tenant:
+
+- The device list also shows passkeys of other relying parties, read-only and labelled with their `rp_id`. The portal
+  refuses to rename or delete them.
+- "Delete all" removes only the tenant's own passkeys.
+- A passkey of another tenant does not count as this tenant's second factor. A user whose only second factor is such a
+  passkey signs in with the password alone, unless `require_mfa` applies, which leads them through enrollment for this
+  tenant.
+- A tenant without a relying party offers no WebAuthn factor, and its portal shows every stored passkey read-only.
+
+TOTP secrets and recovery codes are not scoped this way: in a shared backend, a TOTP secret enrolled in one tenant's
+portal works, and can be deleted, in the other, and generating recovery codes in one tenant replaces them for both.
+See [Shared user backends](../configuration/listeners-and-tenants.md#shared-user-backends) and the
+[multi-tenancy guide](multi-tenancy.md).
 
 ## Distributed identity deployments
 

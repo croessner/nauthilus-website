@@ -159,7 +159,8 @@ Rules:
 - The global `identity` section is the implicit tenant `default`. Named tenants inherit its protocol settings
   (lifetimes, scopes, MFA policy) but never its issuer, clients, signing keys or SAML service providers.
 - Tenant names match `^[a-z0-9][a-z0-9-]{0,62}$`. `default` is reserved.
-- A domain belongs to one tenant only and must not be the host of the global OIDC issuer.
+- A domain belongs to one tenant only and must not be a host of the default tenant (see [Host dispatch](#host-dispatch)),
+  such as the host of the global OIDC issuer or of the global SAML `entity_id`.
 - The issuer must be an absolute `https` URL on a tenant domain; `http` is accepted in developer mode only. Issuers
   and SAML entity IDs are unique across all tenants.
 - Changing tenants requires a restart.
@@ -175,7 +176,12 @@ proxy in front of Nauthilus must preserve `Host`. A host that no named tenant li
 - the host of the global SAML `entity_id`, while SAML is enabled;
 - the hosts of the configured global WebAuthn `rp_origins` and `related_origins`; the built-in fallback origin
   `https://localhost` does not count;
-- with related origins, the host of the global `rp_id`, which browsers ask for `/.well-known/webauthn`.
+- with related origins, the host of the global `rp_id`, which browsers ask for `/.well-known/webauthn`; while `rp_id`
+  is unset, this is the issuer host, as for the relying party, and the built-in fallback `rp_id` `localhost` does not
+  count.
+
+The setting applies without named tenants as well. If the default tenant then has none of these hosts, the IdP routes
+of unpinned listeners reach no host, and startup logs a warning.
 
 Any other host keeps the host-independent route groups of the listener (`auth`, `health`, `metrics`, `pprof`),
 served for the default tenant as on a listener without the `idp` role, so health probes and authentication callers
@@ -230,6 +236,11 @@ tenants:
 - `related_origins` lists bare `https` origins (`http` in developer mode only, no trailing slash), each once. They need
   a relying party, so a tenant without `rp_id` and without an enabled OIDC issuer cannot set them. Named tenants never inherit
   the global list.
+- Neither a related origin nor an `rp_origins` entry may be on a host that [Host dispatch](#host-dispatch) assigns to
+  another tenant: a named tenant's domain or a host of the default tenant, which include the hosts of the global
+  `rp_origins` and `related_origins`. A shared parent `rp_id` claims no host; only the global `rp_id` host counts,
+  once global related origins are set. Named tenants may share an origin on a host that no tenant claims, that is,
+  neither a tenant domain nor a host of the default tenant.
 - The relying party accepts both `rp_origins` and `related_origins`.
 - Every IdP listener serves `GET /.well-known/webauthn` with `{"origins": [...]}` (all accepted origins) for the tenant
   that its `Host` header selects, but only when that tenant lists related origins.

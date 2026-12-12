@@ -56,6 +56,11 @@ enrolled TOTP, WebAuthn, or recovery-code factor, the portal home starts a step-
 returns to the portal home. Users without any enrolled factor reach the portal directly after the password login so
 they can enroll their first factor. If factor availability cannot be read from the backend, the portal answers `503`.
 
+Where `identity.mfa.webauthn.passwordless_login` (or the tenant's default) allows it, the portal login also offers
+**Sign in with a security key**: the user enters only the account name and confirms with a registered security key and
+its PIN or biometric. That key is the fresh self-service assurance, so the portal opens without a second prompt. See
+[Passwordless Login](../configuration/idp/mfa-assurance.md#passwordless-login).
+
 ## Available operations
 
 | Area | User operation | Main routes |

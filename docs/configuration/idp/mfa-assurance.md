@@ -180,7 +180,7 @@ the credentials are the ones registered as WebAuthn factor, no discoverable cred
 identity:
   mfa:
     webauthn:
-      passwordless_login: false  # default for clients and service providers without their own setting
+      passwordless_login: false  # default for clients and service providers; the self-service portal follows it
   oidc:
     clients:
       - client_id: "webmail"
@@ -191,13 +191,17 @@ identity:
 - The setting is opt-in. Clients and service providers without their own `passwordless_login` inherit
   `identity.mfa.webauthn.passwordless_login`, a tenant sets its own default with
   `tenants.<name>.identity.webauthn.passwordless_login`, and dynamic clients follow
-  `identity.oidc.dynamic_client_registration.passwordless_login`.
+  `identity.oidc.dynamic_client_registration.passwordless_login`. The login of the
+  [MFA self-service](../../guides/mfa-self-service.md) portal follows the effective default directly.
 - The button appears only when the tenant has a WebAuthn relying party, the flow is no OIDC device verification, and
   the effective policy accepts `passwordless` at its required level: a set `supported_mfa` names `passwordless`, and
   its level is not below `required_mfa_level`. The configuration loads without this; the button is then simply
   missing.
 - A successful login carries the method `passwordless` (level 4 by default), scoped to the client or service provider.
   Security-sensitive [MFA self-service](../../guides/mfa-self-service.md) changes still ask for their own step-up.
+- A passwordless login to the self-service portal is scoped to self-service instead: the security key is the portal's
+  entry confirmation, so the portal opens without a second prompt, and changes need no further step-up while the
+  proof is fresh (ten minutes).
 - **Use password instead** returns to the password form. After five rejected security keys the login falls back to the
   password form as well.
 - Accounts that cannot sign in this way get the same pages and a decoy challenge that never succeeds. Answer times

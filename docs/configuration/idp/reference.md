@@ -83,7 +83,7 @@ protocol settings. See [HTTP Listeners, Tenants, and Domains](../listeners-and-t
 | `authenticator_attachment` | `platform` or `cross-platform`. |
 | `resident_key` | `discouraged`, `preferred`, or `required`. |
 | `user_verification` | `discouraged`, `preferred`, or `required`. |
-| `passwordless_login` | Default `false`. Default for OIDC clients and SAML service providers without their own `passwordless_login`; see [Passwordless Login](mfa-assurance.md#passwordless-login). |
+| `passwordless_login` | Default `false`. Default for OIDC clients and SAML service providers without their own `passwordless_login`, and the setting of the MFA self-service portal; see [Passwordless Login](mfa-assurance.md#passwordless-login). |
 
 ### Related Origins
 

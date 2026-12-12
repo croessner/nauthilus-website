@@ -197,6 +197,7 @@ secret-safe configuration inspection.
 | `consent_mode` | `all_or_nothing` | Fixed. Dynamic clients cannot reuse remembered consent. |
 | `skip_consent` | `false` | Waives the consent page for all dynamic clients. `prompt=consent` still forces it. |
 | `delayed_response` | `false` | Delayed login-failure presentation for all dynamic clients, like the per-client option of static clients: a wrong password proceeds to the MFA step for existing users and is reported only at the end. |
+| `passwordless_login` | inherited | Security-key login without a password for all dynamic clients; unset inherits `identity.mfa.webauthn.passwordless_login`. A set `supported_mfa` must also name `passwordless`, or the button is not shown. See [Passwordless Login](../configuration/idp/mfa-assurance.md#passwordless-login). |
 | `require_mfa` | `[]` | MFA methods that must **all** be registered before authorization; not an either/or selection. Must be a subset of `supported_mfa` when that is set. |
 | `supported_mfa` | `[]` | MFA methods dynamic clients may use for challenges and enrollment. Empty permits all available methods. |
 | `required_mfa_level` | `0` | Minimum fresh MFA assurance required during browser authorization. Must be reachable through the methods allowed by `supported_mfa` under the global MFA policy. |

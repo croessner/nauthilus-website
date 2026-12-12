@@ -24,6 +24,13 @@ The supported method names are:
 - `recovery_codes`
 - `totp`
 - `webauthn`
+- `passwordless`: a user-verified security-key proof, earned by a [passwordless login](#passwordless-login) or by a
+  WebAuthn step-up that only the `passwordless` level satisfies, whose ceremony then requires user verification. It is valid in `supported_mfa` and `mfa_policy.levels`,
+  not in `require_mfa`: enrollment stays `require_mfa: ["webauthn"]`.
+
+Unknown and duplicate method names are rejected for static OIDC clients, SAML service providers, and the dynamic client
+registration profile alike. Since passwordless login, this also applies to static clients and service providers that
+an earlier release accepted with such entries.
 
 These settings answer different questions. Having WebAuthn registered does not satisfy `required_mfa_level: 3` until
 the user has actually completed a method whose effective level is at least 3. Conversely, a strong current proof does
@@ -50,12 +57,15 @@ identity:
       recovery_codes: 1
       totp: 2
       webauthn: 3
+      passwordless: 4
 ```
 
 You do not need to repeat this block to use the defaults. Configure `identity.mfa_policy.levels` only to change the
 mapping.
 
-Levels must be non-negative integers and the method name must be one of the three supported names. A client or service
+Levels must be non-negative integers and the method name must be one of the four supported names. A custom mapping
+keeps `passwordless: 4` unless it sets that method itself, also when it raises `webauthn` above it. `required_mfa_level:
+4` leaves users without a security key no method. A client or service
 provider with a positive `required_mfa_level` must allow at least one method whose effective level reaches the required
 value; otherwise startup validation fails.
 
@@ -160,9 +170,49 @@ after MFA. Dynamically registered OIDC clients inherit the setting from
 `identity.oidc.dynamic_client_registration.delayed_response`. This setting changes when the password result is disclosed. It does not change `supported_mfa`, enrollment
 requirements, the level mapping, or the required assurance level.
 
+## Passwordless Login
+
+An OIDC client or SAML service provider with `passwordless_login: true` lets users sign in with only their account name
+and a registered security key confirmed with its PIN or biometric. The login form shows **Sign in with a security key**;
+the credentials are the ones registered as WebAuthn factor, no discoverable credential is needed.
+
+```yaml
+identity:
+  mfa:
+    webauthn:
+      passwordless_login: false  # default for clients and service providers without their own setting
+  oidc:
+    clients:
+      - client_id: "webmail"
+        passwordless_login: true
+        supported_mfa: ["totp", "webauthn", "passwordless", "recovery_codes"]
+```
+
+- The setting is opt-in. Clients and service providers without their own `passwordless_login` inherit
+  `identity.mfa.webauthn.passwordless_login`, a tenant sets its own default with
+  `tenants.<name>.identity.webauthn.passwordless_login`, and dynamic clients follow
+  `identity.oidc.dynamic_client_registration.passwordless_login`.
+- The button appears only when the tenant has a WebAuthn relying party, the flow is no OIDC device verification, and
+  the effective policy accepts `passwordless` at its required level: a set `supported_mfa` names `passwordless`, and
+  its level is not below `required_mfa_level`. The configuration loads without this; the button is then simply
+  missing.
+- A successful login carries the method `passwordless` (level 4 by default), scoped to the client or service provider.
+  Security-sensitive [MFA self-service](../../guides/mfa-self-service.md) changes still ask for their own step-up.
+- **Use password instead** returns to the password form. After five rejected security keys the login falls back to the
+  password form as well.
+- Accounts that cannot sign in this way get the same pages and a decoy challenge that never succeeds. Answer times
+  can still differ, as on the password path. An account can still be told apart when its security keys were
+  registered without transport hints or with uncommon ones, announce different transports, or number more than
+  three.
+- Starts and security-key attempts are rate-limited per client IP and per instance. Failed attempts do not count
+  toward the account's MFA attempt budget or brute-force buckets.
+- In a split edge/authority deployment, authority-side policy sees passwordless identity lookups as ordinary MFA
+  backend lookups.
+
 ## Validation Checklist
 
-- Use only `recovery_codes`, `totp`, and `webauthn` as policy keys and method names.
+- Use only `recovery_codes`, `totp`, `webauthn`, and `passwordless` as policy keys and method names, and do not
+  repeat a method; `require_mfa` accepts only `recovery_codes`, `totp`, and `webauthn`.
 - Keep all levels and `required_mfa_level` values at or above zero.
 - If `supported_mfa` is set, make `require_mfa` a subset of it.
 - Ensure a positive required level is reachable by at least one supported method.

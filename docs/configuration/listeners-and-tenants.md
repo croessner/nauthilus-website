@@ -210,6 +210,9 @@ for the tenant. It must equal a tenant domain or a parent domain of one.
   tenant's domain.
 - A tenant without `rp_id` and without an enabled OIDC issuer has no WebAuthn. Its ceremonies fail closed, and it offers no passkey
   factor.
+- `webauthn.passwordless_login` sets the tenant's default for the
+  [passwordless login](idp/mfa-assurance.md#passwordless-login); unset, the tenant inherits
+  `identity.mfa.webauthn.passwordless_login`. A tenant without a relying party never offers it.
 
 #### Related origins
 

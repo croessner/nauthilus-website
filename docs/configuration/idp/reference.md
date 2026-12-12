@@ -39,11 +39,13 @@ identity:
       authenticator_attachment: string
       resident_key: string
       user_verification: string
+      passwordless_login: bool
   mfa_policy:
     levels:
       recovery_codes: int
       totp: int
       webauthn: int
+      passwordless: int
   oidc: { ... }
   saml: { ... }
 ```
@@ -81,6 +83,7 @@ protocol settings. See [HTTP Listeners, Tenants, and Domains](../listeners-and-t
 | `authenticator_attachment` | `platform` or `cross-platform`. |
 | `resident_key` | `discouraged`, `preferred`, or `required`. |
 | `user_verification` | `discouraged`, `preferred`, or `required`. |
+| `passwordless_login` | Default `false`. Default for OIDC clients and SAML service providers without their own `passwordless_login`; see [Passwordless Login](mfa-assurance.md#passwordless-login). |
 
 ### Related Origins
 
@@ -113,7 +116,7 @@ Named tenants have their own relying party and never inherit the global `related
 ## MFA Assurance
 
 `identity.mfa_policy.levels` defines the global method-to-assurance mapping. The built-in levels are
-`recovery_codes: 1`, `totp: 2`, and `webauthn: 3`.
+`recovery_codes: 1`, `totp: 2`, `webauthn: 3`, and `passwordless: 4`.
 
 OIDC clients and SAML service providers support these related fields:
 
@@ -123,6 +126,7 @@ OIDC clients and SAML service providers support these related fields:
 | `supported_mfa` | Methods eligible for challenges and registration. An empty list permits all available methods. |
 | `required_mfa_level` | Minimum level of the fresh MFA proof for browser SSO. |
 | `mfa_policy.levels` | Per-client or per-service-provider overrides merged over the global mapping. |
+| `passwordless_login` | Offers the security-key login without a password; unset inherits `identity.mfa.webauthn.passwordless_login`. |
 
 See [MFA Assurance Policy](mfa-assurance.md) for evaluation order, validation, and examples.
 
@@ -150,6 +154,7 @@ Selected OIDC keys that are easy to miss:
 | `identity.oidc.dynamic_client_registration.access_token_type` | `opaque` | `opaque` or `jwt` access tokens for dynamic clients. |
 | `identity.oidc.dynamic_client_registration.skip_consent` | `false` | Waives the consent page for all dynamic clients; `prompt=consent` still forces it. |
 | `identity.oidc.dynamic_client_registration.delayed_response` | `false` | Delayed login-failure presentation for all dynamic clients, like the per-client option of static clients. |
+| `identity.oidc.dynamic_client_registration.passwordless_login` | inherited | Security-key login without a password for all dynamic clients. See [Passwordless Login](mfa-assurance.md#passwordless-login). |
 | `identity.oidc.dynamic_client_registration.require_mfa` | `[]` | MFA methods every dynamic client user must have registered before authorization. |
 | `identity.oidc.dynamic_client_registration.supported_mfa` | `[]` | MFA methods usable by dynamic clients; empty permits all. |
 | `identity.oidc.dynamic_client_registration.default_scopes` | `[]` | Scopes registered when a client omits both `scope` and `grant_types`. |

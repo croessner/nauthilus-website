@@ -190,6 +190,18 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/idp/post-passwordless-login",
+          label: "Start a passwordless login with a security key instead of the password.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/idp/cancel-passwordless-login",
+          label: "Cancel a passwordless login and return to the password form.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "api-reference/idp/get-totp-login",
           label: "Render the TOTP login page.",
           className: "api-method get",

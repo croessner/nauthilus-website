@@ -111,15 +111,27 @@ lines. See [HTTP Access Log Levels](../configuration/server-configuration.md#htt
   only the third consecutive failure is an error. Pods that start together often see one transient failure that
   recovers on the first retry; it no longer shows up as an error. A privacy source refresh that a stop or
   reconfiguration cancels is no longer logged as a failure.
-- **Expired login pages.** Opening a login step whose session has expired (for example a bookmarked or autocompleted
+- **Expired login pages.** Opening a login page whose session has expired (for example a bookmarked or autocompleted
   `/login/totp/de`) returned an empty HTTP 409 without a content type, which browsers such as Safari offered as a file
-  download named after the language. Such a page navigation, and a login step without a matching flow, now leads with a
-  single redirect to a fresh login page of the MFA self-service portal, or to the portal itself when the browser is
-  still signed in. The site root `/` of a frontend listener does the same. A restart whose next step is lost again, for
-  example because the browser does not keep the session cookie, shows an explanation instead of a redirect loop. A
-  store or backend failure behind a login step, or behind a logout, shows a retry page instead of discarding the step
+  download named after the language. Pages now answer by their kind:
+  - The entries `/`, `/login`, `/login/<lang>` and the pages of the MFA self-service portal lead with a single
+    redirect to a fresh portal login page, or to the portal itself when the browser is still signed in. A portal page
+    opened by a browser that is not signed in does the same; before, it sent the user back to an application. If the
+    login page that follows is lost again, for example because the browser does not keep the session cookie, it shows
+    an explanation instead of a redirect loop.
+  - A step of a login (password, passkey, TOTP, WebAuthn, recovery code, MFA selection, required MFA registration),
+    and any login page whose link names an expired login, shows the page "Login Expired" instead: an application may
+    have started that login, and only the application can start it again. The page says so and links to the portal
+    login. It neither redirects nor opens a new login. A password form submitted after its login expired shows this
+    page too; before, it claimed that the login page can only be reached through an OIDC or SAML flow.
+
+  A store or backend failure behind a login step, or behind a logout, shows a retry page instead of discarding the step
   or reporting a logout that revoked nothing. Any other IdP page navigation that ended in an error status without a
-  body, or failed unexpectedly, now shows a localized error page. Script requests still receive the bare status, and no OIDC
-  or SAML login continues without its session.
+  body, or failed unexpectedly, now shows a localized error page. Script requests still receive the bare status, and
+  no OIDC or SAML login continues without its session.
+- **TOTP in the self-service portal.** The "Register TOTP" button of the MFA self-service portal works again: it sets
+  up TOTP and returns to the portal home. Before, it answered with an empty HTTP 409, which browsers offered as a
+  file download, and set nothing up. If TOTP is the account's first factor, the portal asks for one code to confirm
+  it before it shows the portal home again.
 - **Translations.** The "Authentication method unavailable" page is now translated in every shipped language; ten
   languages showed it in English.

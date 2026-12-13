@@ -90,7 +90,6 @@ lines. See [HTTP Access Log Levels](../configuration/server-configuration.md#htt
 - **`require_mfa` and master-user logins.** The factors a client requires are now checked on the master account,
   which proves MFA. Before, a master-user login was sent to enroll the missing factor on the target account. If the
   master lacks a required factor, the login now ends with "Authentication method unavailable".
-
 - **Language switch on the portal login.** Switching the language on the self-service login page or its security-key
   page no longer ends the login with an error; the portal opens in the new language.
 - **WebAuthn failure answers.** A backend that refuses to store a security key after registration or after a login
@@ -107,8 +106,15 @@ lines. See [HTTP Access Log Levels](../configuration/server-configuration.md#htt
 - **GeoIP refresh failure logs.** Failed ASN routing and registry downloads now log which source failed and why,
   with bounded fields only: `error_class` (`timeout`, `transport`, `http_status`, `parse`, …), `source_index`,
   `source_host`, `source_followed` and `http_status`. Database and privacy source refreshes log `timeout`, `canceled`
-  or `unavailable`. Before, every failure logged just `error_class=unavailable`. URL paths, queries and raw errors stay out of the log, because source URLs may carry
-  license keys. An ASN download that fails and is retried logs a warning with `consecutive_failures` and `retry_in`;
+  or `unavailable`. Before, every failure logged just `error_class=unavailable`. URL paths, queries and raw errors
+  stay out of the log, because source URLs may carry license keys. An ASN download that fails and is retried logs a warning with `consecutive_failures` and `retry_in`;
   only the third consecutive failure is an error. Pods that start together often see one transient failure that
   recovers on the first retry; it no longer shows up as an error. A privacy source refresh that a stop or
   reconfiguration cancels is no longer logged as a failure.
+- **Expired login pages.** Opening a login step whose session has expired (for example a bookmarked or autocompleted
+  `/login/totp/de`) returned an empty HTTP 409 without a content type, which browsers such as Safari offered as a file
+  download named after the language. Such a page navigation, and a login step without a matching flow, now starts over
+  at the MFA self-service portal, which opens a fresh login. A browser that does not keep the session cookie gets an
+  explanation instead of a redirect loop, and a store or backend failure behind a login step shows a retry page
+  instead of discarding the step. The site root `/` of a frontend listener redirects to the portal too. Script
+  requests still receive HTTP 409, and no OIDC or SAML login continues without its session.

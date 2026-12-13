@@ -12,7 +12,7 @@ This section is generated from the OpenAPI contracts maintained in the Nauthilus
 | Reference | Contract | Operations | Schemas | Raw Spec |
 | --- | --- | ---: | ---: | --- |
 | [Management API](./management/nauthilus-management-api) | Nauthilus Management API | 34 | 123 | [YAML](/openapi/management.yaml) · [JSON](/openapi/management.json) |
-| [IdP API](./idp/nauthilus-idp-api) | Nauthilus IdP API | 37 | 15 | [YAML](/openapi/idp.yaml) · [JSON](/openapi/idp.json) |
+| [IdP API](./idp/nauthilus-idp-api) | Nauthilus IdP API | 38 | 15 | [YAML](/openapi/idp.yaml) · [JSON](/openapi/idp.json) |
 
 ## Workflow
 

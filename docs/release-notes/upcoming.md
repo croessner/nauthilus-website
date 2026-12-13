@@ -113,8 +113,13 @@ lines. See [HTTP Access Log Levels](../configuration/server-configuration.md#htt
   reconfiguration cancels is no longer logged as a failure.
 - **Expired login pages.** Opening a login step whose session has expired (for example a bookmarked or autocompleted
   `/login/totp/de`) returned an empty HTTP 409 without a content type, which browsers such as Safari offered as a file
-  download named after the language. Such a page navigation, and a login step without a matching flow, now starts over
-  at the MFA self-service portal, which opens a fresh login. A browser that does not keep the session cookie gets an
-  explanation instead of a redirect loop, and a store or backend failure behind a login step shows a retry page
-  instead of discarding the step. The site root `/` of a frontend listener redirects to the portal too. Script
-  requests still receive HTTP 409, and no OIDC or SAML login continues without its session.
+  download named after the language. Such a page navigation, and a login step without a matching flow, now leads with a
+  single redirect to a fresh login page of the MFA self-service portal, or to the portal itself when the browser is
+  still signed in. The site root `/` of a frontend listener does the same. A restart whose next step is lost again, for
+  example because the browser does not keep the session cookie, shows an explanation instead of a redirect loop. A
+  store or backend failure behind a login step, or behind a logout, shows a retry page instead of discarding the step
+  or reporting a logout that revoked nothing. Any other IdP page navigation that ended in an error status without a
+  body, or failed unexpectedly, now shows a localized error page. Script requests still receive the bare status, and no OIDC
+  or SAML login continues without its session.
+- **Translations.** The "Authentication method unavailable" page is now translated in every shipped language; ten
+  languages showed it in English.

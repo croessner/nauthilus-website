@@ -178,6 +178,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/idp/get-frontend-root",
+          label: "Redirect the site root to the MFA self-service portal, or to its login page with a fresh flow.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "api-reference/idp/get-login",
           label: "Render the primary login page.",
           className: "api-method get",

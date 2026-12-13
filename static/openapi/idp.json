@@ -883,6 +883,21 @@
         }
       }
     },
+    "/": {
+      "get": {
+        "tags": [
+          "Browser"
+        ],
+        "operationId": "getFrontendRoot",
+        "summary": "Redirect the site root to the MFA self-service portal, or to its login page with a fresh flow.",
+        "security": [],
+        "responses": {
+          "302": {
+            "$ref": "#/components/responses/Redirect"
+          }
+        }
+      }
+    },
     "/login": {
       "get": {
         "tags": [
@@ -1020,6 +1035,9 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/HTMLPage"
+          },
+          "302": {
+            "$ref": "#/components/responses/Redirect"
           }
         }
       },
@@ -1074,6 +1092,9 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/HTMLPage"
+          },
+          "302": {
+            "$ref": "#/components/responses/Redirect"
           }
         }
       }
@@ -1161,6 +1182,9 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/HTMLPage"
+          },
+          "302": {
+            "$ref": "#/components/responses/Redirect"
           }
         }
       }
@@ -1180,6 +1204,9 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/HTMLPage"
+          },
+          "302": {
+            "$ref": "#/components/responses/Redirect"
           }
         }
       },

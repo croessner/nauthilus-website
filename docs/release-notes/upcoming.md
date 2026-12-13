@@ -44,9 +44,28 @@ See [Passwordless Login](../configuration/idp/mfa-assurance.md#passwordless-logi
   such an entry no longer loads.
 - **`require_mfa` and `passwordless`.** `passwordless` in a `require_mfa` list is rejected with a hint to require
   `webauthn` instead.
+- **Master users on the self-service portal.** The MFA self-service portal now refuses master-user logins as an
+  ordinary invalid login. Before, the password was verified and the login then failed with an internal error. OIDC and
+  SAML master-user logins are unchanged. See [Master User](../configuration/auth-pipeline.md#master-user).
 
 **Action:**
 
 - Check `require_mfa` and `supported_mfa` of every OIDC client and SAML service provider for typos and duplicates
   before the update, for example with `nauthilus --config <file> --config-check` on the new release.
 - Enable `passwordless_login` where you want the security-key login.
+
+## Fixes
+
+- **Language switch on the portal login.** Switching the language on the self-service login page or its security-key
+  page no longer ends the login with an error; the portal opens in the new language.
+- **WebAuthn failure answers.** A backend that refuses to store a security key after registration or after a login
+  no longer sends its error text to the browser; the browser gets a generic temporary error and the detail stays in
+  the log. A registration response that does not parse or verify now gets the localized message "The security key
+  could not be registered. Please try again." instead of the library's validation details. Registration failures the
+  browser or user caused (rejected response, oversized body, expired ceremony) are logged at info instead of error.
+- **WebAuthn failure metrics.** A rejected security key is counted once in `idp_mfa_operations_total` and logged once,
+  with the method of its ceremony (`passwordless` or `webauthn`). Before, each failure was also counted and logged a
+  second time as `webauthn`. A finish whose ceremony expired now logs `canonical WebAuthn ceremony unavailable`
+  instead of `WebAuthn session data is missing`.
+- **Portal login records.** The password login on the MFA self-service portal no longer writes a `flow_ref` into
+  `logins`. Its account events never carried one, so the reference joined nothing.

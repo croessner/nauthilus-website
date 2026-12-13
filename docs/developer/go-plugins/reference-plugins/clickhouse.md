@@ -231,7 +231,8 @@ With `events_insert_url` set, the plugin writes one `nauthilus.auth_events` row 
 
 Every event carries `event_id`, `event_version`, `deployment`, `instance`, the observing `request_id`, and the
 non-authorizing `flow_ref` that joins the password row of the same IdP flow. The flow reference is a truncated,
-domain-separated digest of the flow handle; it cannot resume a flow. Self-service step-ups have an empty `flow_ref`.
+domain-separated digest of the flow handle; it cannot resume a flow. Account events (self-service step-ups and the
+portal login) and the password row of a portal login have an empty `flow_ref`.
 
 The host delivers second-factor and completion events from two separate bounded queues of 1024 events each per
 process, so a burst of silent SSO renewals never evicts second-factor evidence. A full queue drops events and counts

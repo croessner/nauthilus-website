@@ -73,6 +73,10 @@ The literal text between the placeholders must make the split deterministic. Adj
 
 The parsed master-user state is available to auth policies as `auth.master_user.active` for `authenticate` requests. See [Auth Policy Reference](auth-policy.md) for the corresponding policy attributes and examples.
 
+The MFA self-service portal refuses master-user logins: the portal manages the second factors of one account, and a
+master-user login would separate that account from the one proving MFA. Such an attempt fails as an ordinary invalid
+login before any password check. OIDC and SAML logins are unchanged.
+
 ## Credential Syntax and Empty Credentials
 
 Since v4.0.3 an empty username or password value is an ordinary failed login, not a malformed request. HTTP JSON, CBOR,

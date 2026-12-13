@@ -571,6 +571,21 @@ observability:
 Filtering reduces the encoded output only; producers still compute the values. Removed fields are also missing from
 downstream log searches, so keep the identifiers and decision evidence your operations need.
 
+### HTTP Access Log Levels
+
+Every HTTP request writes one `msg="HTTP request"` access log line. Its level depends on the outcome and the path:
+
+| Request | Level |
+|---|---|
+| A handler reported an error | ERROR |
+| Rate limited (`http_status=429`) | WARN |
+| Any other request below `/api/v1` (authentication API, management API, hooks), whatever its status | NOTICE |
+| Any other path (IdP pages, health, metrics, hook aliases from `http_alias_location`) | INFO |
+
+Before the upcoming release, these `/api/v1` requests were logged at INFO. With `observability.log.level: notice`
+the API calls stay in the log while the other access lines are dropped. `notice_ignore_fields` now also applies to the
+`/api/v1` access lines.
+
 ### Authentication Result Fields
 
 The final auth log line reports `authenticated`, `authz`, and `authn`. Since v4.0.5 `authn` is the result of the

@@ -54,6 +54,16 @@ See [Passwordless Login](../configuration/idp/mfa-assurance.md#passwordless-logi
   before the update, for example with `nauthilus --config <file> --config-check` on the new release.
 - Enable `passwordless_login` where you want the security-key login.
 
+## API Access Log Level
+
+The `HTTP request` access log line of every request below `/api/v1` (authentication API, management API, hooks) is
+now a NOTICE record instead of INFO, whatever its status. Rate limits stay at WARN and handler errors at ERROR. Other
+paths, including hook aliases from `http_alias_location`, stay at INFO. With `observability.log.level: notice` the API calls stay visible without the IdP, health and metrics access
+lines. See [HTTP Access Log Levels](../configuration/server-configuration.md#http-access-log-levels).
+
+**Action:** Log queries and alerts that select these lines by `level=INFO` must also match NOTICE.
+`observability.log.notice_ignore_fields` now applies to them as well.
+
 ## Fixes
 
 - **Master-user logins through the authentication API.** Since v3.0.0 a master-user login through the authentication
@@ -94,3 +104,11 @@ See [Passwordless Login](../configuration/idp/mfa-assurance.md#passwordless-logi
   instead of `WebAuthn session data is missing`.
 - **Portal login records.** The password login on the MFA self-service portal no longer writes a `flow_ref` into
   `logins`. Its account events never carried one, so the reference joined nothing.
+- **GeoIP refresh failure logs.** Failed ASN routing and registry downloads now log which source failed and why,
+  with bounded fields only: `error_class` (`timeout`, `transport`, `http_status`, `parse`, …), `source_index`,
+  `source_host`, `source_followed` and `http_status`. Database and privacy source refreshes log `timeout`, `canceled`
+  or `unavailable`. Before, every failure logged just `error_class=unavailable`. URL paths, queries and raw errors stay out of the log, because source URLs may carry
+  license keys. An ASN download that fails and is retried logs a warning with `consecutive_failures` and `retry_in`;
+  only the third consecutive failure is an error. Pods that start together often see one transient failure that
+  recovers on the first retry; it no longer shows up as an error. A privacy source refresh that a stop or
+  reconfiguration cancels is no longer logged as a failure.

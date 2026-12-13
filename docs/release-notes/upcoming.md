@@ -56,6 +56,31 @@ See [Passwordless Login](../configuration/idp/mfa-assurance.md#passwordless-logi
 
 ## Fixes
 
+- **Master-user logins through the authentication API.** Since v3.0.0 a master-user login through the authentication
+  API (HTTP or gRPC `Authenticate`, for example from Dovecot) failed with `Invalid login or password`, even with the
+  correct master password. The relay-domain step of the environment, which runs whether or not the `relay_domains`
+  control is enabled, switched the backend into the wrong lookup mode before the password check; it now only reads
+  the login. IdP logins were not affected.
+- **Master-user login after a mistyped master password.** A failed master-user login stored the master as the account
+  of the formatted login name. A correct master-user login in the following minute then failed on the IdP with
+  `Invalid login or password`. A failed master-user login no longer changes the account mapping, and a corrected
+  mapping now also replaces the entry of the in-process account cache (`account_local_cache`) at once. The password
+  history of such a failed attempt now belongs to the master account, whose password it checked.
+- **Master users behind an identity proxy.** An edge that resolves a master-user login through the authority now
+  keeps working with the target account: the authority's backend reference accepts the resolved account as well as
+  the typed login. Before, every follow-up identity operation (MFA state, security keys) failed with "backend
+  reference username mismatch", so a passwordless start with a master-user name answered HTTP 503.
+- **Master users in later backends.** With several password backends, a master user that the first backend did not
+  know was never found: the next backend looked up the target account with the master's password instead. Every
+  backend now starts with the master lookup.
+- **Master-user sessions on the self-service portal.** An OIDC or SAML session of a master-user login could open the
+  MFA self-service portal of the target account and, after confirming with the master's factor, change the target's
+  second factors. The portal now answers such a session with HTTP 403 and the page "Self-Service Not Available". See
+  [Master User](../configuration/auth-pipeline.md#master-user).
+- **`require_mfa` and master-user logins.** The factors a client requires are now checked on the master account,
+  which proves MFA. Before, a master-user login was sent to enroll the missing factor on the target account. If the
+  master lacks a required factor, the login now ends with "Authentication method unavailable".
+
 - **Language switch on the portal login.** Switching the language on the self-service login page or its security-key
   page no longer ends the login with an error; the portal opens in the new language.
 - **WebAuthn failure answers.** A backend that refuses to store a security key after registration or after a login

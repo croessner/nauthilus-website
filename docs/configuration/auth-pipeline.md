@@ -77,6 +77,15 @@ The MFA self-service portal refuses master-user logins: the portal manages the s
 master-user login would separate that account from the one proving MFA. Such an attempt fails as an ordinary invalid
 login before any password check. OIDC and SAML logins are unchanged.
 
+An OIDC or SAML session of a master-user login cannot open the portal either. The session names the target account,
+but the master user proved its second factor, so the portal and its protected routes answer HTTP 403 with the page
+"Self-Service Not Available". The master user manages its own second factors with a plain login under its own name.
+
+A master-user login checks only the master's password and the master's second factor. The target's password or
+factors never open a master-user login, and the master's password never opens the target's plain login. A client's
+`require_mfa` list is checked against the master's enrolled factors; a master-user login never enrolls a factor, so
+a master that lacks a required factor gets "Authentication method unavailable".
+
 ## Credential Syntax and Empty Credentials
 
 Since v4.0.3 an empty username or password value is an ordinary failed login, not a malformed request. HTTP JSON, CBOR,

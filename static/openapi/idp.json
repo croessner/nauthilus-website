@@ -905,6 +905,7 @@
         ],
         "operationId": "getLogin",
         "summary": "Render the primary login page.",
+        "description": "An entry: without a usable session or flow, and without a flow ticket in its URL, a page navigation is redirected once to a fresh login page of the self-service portal. A URL that names an expired flow belongs to that login and gets the \"Login Expired\" page instead.",
         "security": [],
         "responses": {
           "200": {
@@ -912,6 +913,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       },
@@ -938,6 +942,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       }
@@ -984,7 +991,7 @@
             "description": "The login flow does not allow passwordless login."
           },
           "409": {
-            "description": "The login flow does not wait for its first factor."
+            "description": "The login flow does not wait for its first factor, or the login is gone; a page navigation then gets the localized \"Login Expired\" page."
           },
           "429": {
             "description": "Too many passwordless login starts from this client address."
@@ -1012,7 +1019,7 @@
             "$ref": "#/components/responses/Redirect"
           },
           "409": {
-            "description": "No passwordless login of this flow is pending."
+            "description": "No passwordless login of this flow is pending, or the login is gone; a page navigation then gets the localized \"Login Expired\" page."
           },
           "503": {
             "description": "The login state could not be stored."
@@ -1038,6 +1045,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       },
@@ -1073,6 +1083,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       }
@@ -1095,6 +1108,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       }
@@ -1122,6 +1138,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       }
@@ -1163,6 +1182,9 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       }
@@ -1185,6 +1207,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       }
@@ -1207,6 +1232,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       },
@@ -1242,6 +1270,9 @@
           },
           "302": {
             "$ref": "#/components/responses/Redirect"
+          },
+          "409": {
+            "$ref": "#/components/responses/LoginExpired"
           }
         }
       }
@@ -1358,6 +1389,16 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/OAuthError"
+            }
+          }
+        }
+      },
+      "LoginExpired": {
+        "description": "The login this request continues is gone: its session, its sign-in or its flow expired. A page navigation gets the localized \"Login Expired\" page with a link to the self-service portal login; it is not redirected and no new login is started, because an application may have started the login. Other requests get the bare status.",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
             }
           }
         }

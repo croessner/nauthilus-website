@@ -135,3 +135,10 @@ lines. See [HTTP Access Log Levels](../configuration/server-configuration.md#htt
   it before it shows the portal home again.
 - **Translations.** The "Authentication method unavailable" page is now translated in every shipped language; ten
   languages showed it in English.
+- **Denied consent.** A user who denies consent on the OIDC consent page now returns to the application with
+  `error=access_denied`, its `state` and `iss`, as RFC 6749 section 4.1.2.1 requires. Before, the browser stayed on a
+  plain-text page "Consent denied" (HTTP 403) and the application never learned of the refusal. Applications that
+  handle authorization errors at their redirect URI need no change.
+- **Unused security-key endpoint removed.** `DELETE /mfa/webauthn`, which deleted all security keys of an account at
+  once, is gone. The portal has not offered it since v2.0.0; single keys are still deleted on the security-key page
+  (`DELETE /mfa/webauthn/device/{id}`).

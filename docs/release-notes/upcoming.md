@@ -139,6 +139,18 @@ lines. See [HTTP Access Log Levels](../configuration/server-configuration.md#htt
   `error=access_denied`, its `state` and `iss`, as RFC 6749 section 4.1.2.1 requires. Before, the browser stayed on a
   plain-text page "Consent denied" (HTTP 403) and the application never learned of the refusal. Applications that
   handle authorization errors at their redirect URI need no change.
+- **Declined MFA registration.** A user who cancels a registration the application requires is still signed out, and
+  the application now learns of it: an OIDC client gets `error=access_denied` with `state` and `iss`, a SAML service
+  provider gets a signed Response with the status `Responder`/`RequestDenied` and no assertion, and a device of the
+  device authorization grant gets `access_denied` on its next poll. Before, the browser ended on the logged-out page,
+  the application heard nothing, and a device kept polling until its code expired.
+- **Device authorization with MFA.** A device login of a client that requires or supports MFA now completes: after a
+  required registration or a factor proof the browser returns to the login page, which authorizes the device. Before,
+  the registration did not start (HTTP 409) and a finished factor proof answered HTTP 503.
+- **Slow SAML logins.** A SAML login that took longer than 90 seconds from the service provider's request, for example
+  with a factor proof or a required registration, failed with "Invalid SAML AuthnRequest". The request age is now
+  checked when the login starts; the login itself may take as long as the flow lives (10 minutes). A new request older
+  than 90 seconds is still refused.
 - **Unused security-key endpoint removed.** `DELETE /mfa/webauthn`, which deleted all security keys of an account at
   once, is gone. The portal has not offered it since v2.0.0; single keys are still deleted on the security-key page
   (`DELETE /mfa/webauthn/device/{id}`).

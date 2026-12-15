@@ -1,0 +1,65 @@
+.water {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 52% 6% at 73% 2%, #115078, transparent),
+    radial-gradient(ellipse 62% 9% at 9% 37%, #093b60, transparent),
+    radial-gradient(ellipse 63% 10% at 95% 66%, #093758, transparent),
+    radial-gradient(ellipse 93% 11% at 55% 100%, #07506a, transparent),
+    linear-gradient(#09213b, #061c35 28%, #06162e 55%, #030e22 95%);
+}
+.snow {
+  position: absolute;
+  inset: -360px 0;
+  background:
+    radial-gradient(circle at 30% 67%, #c3ecff80 0.6px, transparent 1.5px) 0 0/143px 101px,
+    radial-gradient(circle at 71% 21%, #98cdf477 1px, transparent 2px) 0 0/237px 179px,
+    radial-gradient(circle at 31% 57%, #8ec7fd55 0.7px, transparent 1.2px) 0 0/67px 89px,
+    radial-gradient(circle at 84% 29%, #6df9ff40, transparent 4px) 0 0/361px 299px;
+  opacity: .63;
+}
+.sonar {
+  position: absolute;
+  width: min(72vw, 1050px);
+  aspect-ratio: 1;
+  left: -38%;
+  top: 26%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle closest-side,transparent 0 calc(16% - 1px), #7cc5f438 16%);
+  mask-image: radial-gradient(closest-side, black 64%, transparent);
+}
+.sonar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 25deg, transparent 295deg, #40c3fd26 359deg, #86e5ff66);
+}
+.sonar:nth-child(3) { top: 51%; left: auto; right: -25%; transform: rotate(225deg); }
+.sonar:nth-child(4) { top: 79%; left: -28%; transform: rotate(110deg); }
+.floor {
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+  height: min(46vw, 520px);
+  mask-image: linear-gradient(transparent, black 70%);
+}
+.shoal { position: absolute; width: min(28vw, 360px); top: 30%; left: 3%; opacity: .65; }
+.shoal + .shoal { top: auto; bottom: 8%; left: auto; right: 3%; transform: scaleX(-1); }
+@media (max-width: 700px) {
+  .sonar { width: 125vw; }
+  .floor { height: 330px; }
+  .shoal { width: 41vw; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .snow { animation: rise linear both; animation-timeline: scroll(root); }
+    .sonar::after { animation: sweep linear both; animation-timeline: view(); }
+    .shoal { animation: swim linear both; animation-timeline: view(); }
+  }
+}
+@keyframes rise { to { transform: translateY(-340px); } }
+@keyframes sweep { to { transform: rotate(270deg); } }
+@keyframes swim { from { translate: -10% 45%; } to { translate: 25% -38%; } }

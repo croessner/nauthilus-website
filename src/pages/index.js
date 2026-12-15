@@ -1,3 +1,9 @@
+import Seabed from '@site/src/components/Seabed';
+import Diver from '@site/src/components/Diver';
+import Ocean from '@site/src/components/Ocean';
+import Chapters from '@site/src/components/Chapters';
+import latest from '@site/latest-version.json';
+import HeroArt from '@site/src/components/HeroArt';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
@@ -6,37 +12,45 @@ import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import PromoVideo from '@site/src/components/PromoVideo';
 import styles from './index.module.css';
 
-const facts = ['user@corp.example', 'IP · geo · ASN', 'brute-force history', 'blocklists (RBL)', 'LDAP attributes', 'MFA state'];
-
-const decisions = [
-  {verdict: 'ALLOW', tone: styles.allow, obligations: 'step-up MFA · audit'},
-  {verdict: 'DENY', tone: styles.deny, obligations: 'rate-limit source · audit'},
-  {verdict: 'TEMPFAIL', tone: styles.tempfail, obligations: 'retry later · backend degraded'},
-];
-
 const entryPoints = [
   {
-    title: 'Mail authentication',
-    tags: 'IMAP · POP3 · SMTP',
-    description: 'Dovecot, Postfix and Nginx mail proxies ask Nauthilus before a session starts, so every mail login follows the same rules.',
-    to: '/docs/examples/dovecot-lua',
+    title: 'Mail servers',
+    service: 'ShardPost', fact: 'Failed logins', verdict: 'Deny',
+    id: 'mail',
+    scenario: 'Stop a login from a blocked IP.',
+    example: 'An IMAP client keeps guessing passwords. ShardPost sends the client IP and protocol to Nauthilus. If your policy blocks the source, Nauthilus denies the login.',
+    tags: 'IMAP · POP3 · JMAP',
+    description: 'ShardPost uses Nauthilus for authentication and identity lookups. Postfix and Nginx mail proxies can also use Nauthilus for mail authentication.',
+    to: 'https://shardpost.de/#stack',
   },
   {
-    title: 'Native identity provider',
+    title: 'Web SSO',
+    service: 'OIDC app', fact: 'MFA state', verdict: 'Step up',
+    id: 'sso',
+    scenario: 'One more check for admins.',
+    example: 'An admin opens the dashboard with a password-only session. Nauthilus checks the MFA policy and requests WebAuthn before completing sign-in.',
     tags: 'OIDC · SAML 2.0 · WebAuthn',
     description: 'Browser sign-in, consent and MFA for your web applications, with the policy engine deciding on every step.',
     to: '/docs/configuration/idp/oidc',
   },
   {
-    title: 'HTTP services & APIs',
+    title: 'Services & APIs',
+    service: 'Policy API', fact: 'Project role', verdict: 'Allow',
+    id: 'api',
+    scenario: 'Who can export this report?',
+    example: 'The app sends the user’s role and requested action to the Policy API. Your rule allows project owners to export reports. The app enforces that decision.',
     tags: 'REST · gRPC · Policy API',
     description: 'Reverse proxies and web apps authenticate over HTTP or gRPC, and any other service can ask the generic Policy API for a decision.',
     to: '/docs/guides/generic-policy-api',
   },
   {
-    title: 'Distributed edges',
+    title: 'Distributed identity',
+    service: 'IdP edge', fact: 'Directory offline', verdict: 'Retry later',
+    id: 'edge',
+    scenario: 'Sign in at the edge.',
+    example: 'The edge handles browser sign-in. It asks a central authority for identity data over gRPC. If the directory is offline, the edge can ask the user to retry.',
     tags: 'gRPC identity proxy',
-    description: 'Edge instances forward identity and policy questions to a central authority, so remote sites decide like headquarters.',
+    description: 'Run browser sign-in at the edge while the central authority manages directory access, credentials and MFA data.',
     to: '/docs/configuration/identity-proxy',
   },
 ];
@@ -45,29 +59,29 @@ function HomepageHeader() {
   return (
     <header className={styles.hero}>
       <div className={clsx('container', styles.heroInner)}>
-        <Link className={styles.releasePill} to="/docs/release-notes/4.0.0">
-          <span className={styles.releaseDot} aria-hidden="true" />
-          Nauthilus 4.0 is here: see what's new
-        </Link>
-        <img className={styles.logo} src="/img/logo_nauthilus_light.png" alt="Nauthilus" width="600" height="544" />
-        <Heading as="h1" className={styles.heroTitle}>
-          One central <span className={styles.accent}>policy engine</span>
-          <br />
-          for authentication and authorization.
-        </Heading>
-        <p className={styles.heroLead}>
-          Mail servers, web applications, identity flows and APIs no longer decide alone. Nauthilus collects the facts
-          behind every request (identity, network, reputation, brute-force history, MFA state) and returns one
-          consistent decision, with the obligations to enforce it.
-        </p>
-        <div className={styles.buttons}>
-          <Link className={clsx('button button--lg', styles.primaryButton)} to="/docs/about/getting-started">
-            Get started
+        <div className={styles.copy}>
+          <Link className={styles.releasePill} to="/docs/release-notes/4.2-patch-releases">
+            <span className={styles.releaseDot} aria-hidden="true" />
+            Nauthilus {latest.version} <span>Release notes →</span>
           </Link>
-          <Link className={clsx('button button--lg', styles.ghostButton)} to="#tour">
-            ▶ Watch the 76-second tour
-          </Link>
+          <Heading as="h1" className={styles.heroTitle}>
+            One policy engine.<br/><span className={styles.accent}>Every login.</span>
+          </Heading>
+          <p className={styles.heroLead}>
+            Centralize authentication and authorization across mail servers, web apps and APIs.
+            Nauthilus checks identity, network reputation and login history to decide who gets access.
+          </p>
+          <div className={styles.buttons}>
+            <Link className={clsx('button button--lg', styles.primaryButton)} to="/docs/about/getting-started">
+              Get started <span aria-hidden="true">→</span>
+            </Link>
+            <Link className={clsx('button button--lg', styles.ghostButton)} to="#tour">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2L14 8 3 14Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" fill="none"/></svg>
+              Watch tour <small>1:16</small>
+            </Link>
+          </div>
         </div>
+        <HeroArt/>
       </div>
     </header>
   );
@@ -83,8 +97,7 @@ function TourSection() {
             Who decides?
           </Heading>
           <p className={styles.sectionLead}>
-            Today every service decides alone: different lockouts, different MFA rules, different blind spots. Here is
-            what changes when one engine makes the call.
+            An attacker can switch from a mail client to a web login. See how Nauthilus brings login history, network reputation and identity into the same policy decision.
           </p>
         </div>
         <PromoVideo />
@@ -95,44 +108,14 @@ function TourSection() {
 
 function DecisionSection() {
   return (
-    <section className={styles.decision}>
+    <section className={styles.decision} id="architecture">
+      <Chapters items={entryPoints}/>
       <div className="container">
-        <div className={styles.sectionIntro}>
-          <p className={styles.eyebrow}>How it works</p>
-          <Heading as="h2" className={styles.sectionTitle}>
-            Facts in. <span className={styles.accent}>Decision out.</span>
-          </Heading>
-          <p className={styles.sectionLead}>
-            Declarative policies evaluate the facts at each checkpoint of a request and answer with a clear verdict and
-            the obligations that go with it. Try new rules in observe mode first, then enforce them once you trust them.
-          </p>
-        </div>
-        <div className={styles.flow} aria-label="Facts flow into the policy engine, which returns a decision">
-          <ul className={styles.facts}>
-            {facts.map((fact) => (
-              <li key={fact} className={styles.fact}>
-                {fact}
-              </li>
-            ))}
-          </ul>
-          <div className={styles.flowArrow} aria-hidden="true" />
-          <div className={styles.engine}>
-            <img src="/img/logo_mark_light.png" alt="" className={styles.engineLogo} />
-            <span>Policy engine</span>
-          </div>
-          <div className={styles.flowArrow} aria-hidden="true" />
-          <ul className={styles.decisions}>
-            {decisions.map(({verdict, tone, obligations}) => (
-              <li key={verdict} className={clsx(styles.decisionCard, tone)}>
-                <span className={styles.decisionLabel}>Decision</span>
-                <span className={styles.verdict}>{verdict}</span>
-                <span className={styles.obligations}>+ {obligations}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className={styles.flowFootnote}>Same rules. Every service. Every time.</p>
-        <div className={styles.centerLink}>
+        <div className={styles.explain} id="policy">
+          <Heading as="h3">Facts in. <span className={styles.accent}>Decision out.</span></Heading>
+          <p>Rules can evaluate a username, IP address, location, ASN, blocklists, LDAP attributes and MFA state at each checkpoint.
+            The engine can allow, deny or signal a temporary failure. Obligations tell the caller what else to do, such as requiring MFA or writing an audit event.</p>
+          <p>Test rules in observe mode before enforcing them.</p>
           <Link to="/docs/configuration/auth-policy">Read the policy configuration guide →</Link>
         </div>
       </div>
@@ -190,7 +173,7 @@ function SupportSection() {
         </div>
         <p className={styles.supportNote}>
           Nauthilus is open source under the GPLv3, written in Go. You can also{' '}
-          <Link href="https://github.com/sponsors/croessner">sponsor its development</Link>.
+          <Link href="https://github.com/sponsors/croessner">sponsor its development</Link> or read the <Link to="/docs/release-notes/4.0.0">4.0 release notes</Link>.
         </p>
       </div>
     </section>
@@ -202,14 +185,19 @@ export default function Home() {
     <Layout
       title="Central policy engine for authentication and authorization"
       description="Nauthilus is an open source central policy engine for authentication and authorization: one consistent decision for mail, web SSO (OIDC, SAML 2.0), APIs and identity flows.">
-      <HomepageHeader />
-      <main>
-        <TourSection />
-        <DecisionSection />
-        <EntryPointsSection />
-        <HomepageFeatures />
-        <SupportSection />
-      </main>
+      <div className={styles.dive}>
+        <Ocean/>
+        <Diver/>
+        <HomepageHeader />
+        <main>
+          <DecisionSection />
+          <TourSection />
+          <EntryPointsSection />
+          <HomepageFeatures />
+          <SupportSection />
+          <Seabed/>
+        </main>
+      </div>
     </Layout>
   );
 }

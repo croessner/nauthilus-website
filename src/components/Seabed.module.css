@@ -1,0 +1,31 @@
+.floor {
+  position:relative;
+  display:grid;
+  grid-template-columns:100%;
+  place-items:center;
+  isolation:isolate;
+  overflow:hidden;
+  pointer-events:none;
+  background:linear-gradient(transparent,#051a2c 29%,#041329 95%);
+}
+.scene {
+  position:relative;
+  width:min(116vw, max(540px, calc(150svh - 400px)), 1450px);
+  aspect-ratio:3/2;
+  opacity:var(--light,1);
+  mask-image:linear-gradient(transparent,black 16%,black 85%,transparent),
+             linear-gradient(90deg,transparent,black 22%,black 83%,transparent);
+  mask-composite:intersect;
+}
+.diver {
+  display:block;
+  width:100%;
+  height:auto;
+}
+@media (max-width:860px) {
+  .scene {
+    width:130vw;
+    left:-5vw;
+    mask-image:linear-gradient(transparent,black 16%,black 87%,transparent);
+  }
+}

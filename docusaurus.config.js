@@ -245,7 +245,7 @@ const config = {
           editUrl: 'https://github.com/croessner/nauthilus-website/tree/main',
         },
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: ['./src/css/custom.css', './src/css/reading.css'],
         },
       }),
     ],

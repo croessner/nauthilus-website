@@ -9,7 +9,8 @@ import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
-import PromoVideo from '@site/src/components/PromoVideo';
+import {useRef} from 'react';
+import TourDialog from '@site/src/components/TourDialog';
 import styles from './index.module.css';
 
 const entryPoints = [
@@ -56,6 +57,18 @@ const entryPoints = [
 ];
 
 function HomepageHeader() {
+  const dialog = useRef(null);
+  const trigger = useRef(null);
+  const position = useRef(0);
+
+  function watch() {
+    position.current = window.scrollY;
+    dialog.current.showModal();
+    dialog.current.querySelector('video').play().catch(() => {
+      // The play button remains available when playback needs another gesture.
+    });
+  }
+
   return (
     <header className={styles.hero}>
       <div className={clsx('container', styles.heroInner)}>
@@ -75,34 +88,17 @@ function HomepageHeader() {
             <Link className={clsx('button button--lg', styles.primaryButton)} to="/docs/about/getting-started">
               Get started <span aria-hidden="true">→</span>
             </Link>
-            <Link className={clsx('button button--lg', styles.ghostButton)} to="#tour">
+            <button type="button" ref={trigger} aria-haspopup="dialog" onClick={watch}
+              className={clsx('button button--lg', styles.ghostButton)}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2L14 8 3 14Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" fill="none"/></svg>
               Watch tour <small>1:16</small>
-            </Link>
+            </button>
           </div>
         </div>
         <HeroArt/>
+        <TourDialog dialog={dialog} trigger={trigger} position={position}/>
       </div>
     </header>
-  );
-}
-
-function TourSection() {
-  return (
-    <section id="tour" className={styles.tour}>
-      <div className={clsx('container', styles.tourInner)}>
-        <div className={styles.sectionIntro}>
-          <p className={styles.eyebrow}>Nauthilus in 76 seconds</p>
-          <Heading as="h2" className={styles.sectionTitle}>
-            Who decides?
-          </Heading>
-          <p className={styles.sectionLead}>
-            An attacker can switch from a mail client to a web login. See how Nauthilus brings login history, network reputation and identity into the same policy decision.
-          </p>
-        </div>
-        <PromoVideo />
-      </div>
-    </section>
   );
 }
 
@@ -191,7 +187,6 @@ export default function Home() {
         <HomepageHeader />
         <main>
           <DecisionSection />
-          <TourSection />
           <EntryPointsSection />
           <HomepageFeatures />
           <SupportSection />

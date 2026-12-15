@@ -1,0 +1,49 @@
+:global(html):has(.dialog[open]) { overflow: hidden; }
+.dialog {
+  width: min(94vw, 940px, max(550px, calc((100dvh - 230px) * 16 / 9)));
+  max-width: 94vw;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #34516b;
+  border-radius: 20px;
+  background: #0a192d;
+  color: #fff;
+  box-shadow: 0 22px 110px #000b;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: #010916db; backdrop-filter: blur(7px); }
+.panel { text-align:left; padding: clamp(16px, 2.4vw, 30px); }
+.heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  margin-bottom: 1.25rem;
+}
+.heading p {
+  margin:0 0 .25rem;
+  letter-spacing:.12em;
+  font: 600 .76rem/1.5 var(--ifm-font-family-monospace);
+  text-transform: uppercase;
+  color:#b6ed72;
+}
+.heading h2 { margin:0; color:white; font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-.03em; }
+.heading button {
+  flex:0 0 44px;
+  height:44px;
+  background:#132c46;
+  border:1px solid #41627f;
+  border-radius:50%;
+  font-size:1.75rem;
+  color:white;
+  cursor:pointer;
+}
+.heading button:is(:hover, :focus-visible) { outline:2px solid #a4d85d; }
+.description { font-size:.96rem; line-height:1.6; margin:1.15rem 0 0; color:#c0d0e4; }
+@media (max-height: 540px) and (orientation: landscape) {
+  .dialog { width:min(94vw, 154dvh); }
+  .panel { padding:0; }
+  .heading { position:absolute; right:8px; top:8px; z-index:1; }
+  .heading div, .description { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+}

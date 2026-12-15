@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+  <defs>
+    <linearGradient id="depth">
+      <stop stop-color="#319ac0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#319ac0"/>
+    </linearGradient>
+    <path id="line" d="M0 94C140 90 155 204 302 138S430 28 532 62 620 106 700 10"/>
+    <g id="band">
+      <use href="#line"/>
+      <use href="#line" y="12"/>
+      <use href="#line" y="24"/>
+      <use href="#line" y="36"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="url(#depth)" stroke-width=".9">
+    <use href="#band" y="-75"/>
+    <use href="#band" y="-27"/>
+    <use href="#band" y="21"/>
+    <use href="#band" y="69"/>
+    <use href="#band" y="117"/>
+    <use href="#band" y="165"/>
+  </g>
+</svg>

@@ -4,7 +4,6 @@
  */
 
 .hero,
-.tour,
 .decision,
 .entryPoints,
 .support {
@@ -152,7 +151,7 @@
   justify-content:center;
 }
 .hero .buttons {justify-content:flex-start;}
-.buttons a {
+.buttons :is(a, button) {
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -161,6 +160,7 @@
   padding:.88rem 1.4rem;
   border-radius:9px;
 }
+.buttons button {font-family:inherit;}
 .buttons small {color:#b4c3d8; font-weight:500;}
 .primaryButton {background:#a5dc58; color:#0a1528; border-color:transparent;}
 .primaryButton:hover {background:#b8eb72;color:#0a1528;}
@@ -169,7 +169,6 @@
 
 /* Shared section layout */
 
-.tour,
 .decision,
 .entryPoints,
 .support {
@@ -205,17 +204,6 @@
   color: var(--home-muted);
   font-size: 1.1rem;
   line-height: 1.6;
-}
-
-/* Video */
-
-.tour {
-  scroll-margin-top: var(--ifm-navbar-height);
-
-}
-
-.tourInner {
-  max-width: 1080px;
 }
 
 /* Decision flow */
@@ -320,7 +308,7 @@
   .heroTitle {font-size: 5.12vw;}
 }
 @media screen and (max-width:360px) {
-  .hero .buttons a small {display:none;}
+  .hero .buttons small {display:none;}
 }
 
 @media screen and (max-width: 996px) {
@@ -330,7 +318,7 @@
   .heroLead {margin:1.25rem auto 0;}
   .hero .buttons {justify-content:center;}
   .art {width:min(94%,480px);margin:-4% auto 0;}
-  .tour,.entryPoints,.support {padding:3.5rem 0;}
+  .entryPoints,.support {padding:3.5rem 0;}
   .entryGrid {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 @media screen and (max-width:600px) {
@@ -339,9 +327,9 @@
   .heroTitle {font-size:9.75vw;}
   .heroLead {font-size:1rem;line-height:1.55;}
   .buttons {gap:.6rem;margin-top:1.6rem;}
-  .hero .buttons a {padding:.78rem .93rem;font-size:.94rem;gap:.45rem;}
+  .hero .buttons :is(a, button) {padding:.78rem .93rem;font-size:.94rem;gap:.45rem;}
   .entryGrid {grid-template-columns:1fr;}
-  .support .buttons a {width:100%;}
+  .support .buttons :is(a, button) {width:100%;}
 }
 @media (prefers-reduced-motion: reduce) {
   .entryCard {

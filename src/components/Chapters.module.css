@@ -40,7 +40,7 @@
 }
 .chapter:nth-of-type(2) { --light:#dcc1ff; --result:#dcc1ff; --water: 86, 62, 169; }
 .chapter:nth-of-type(3) { --light:#5feade; --result:#baff74; --water: 5, 120, 121; }
-.chapter:nth-of-type(4) { --light:#83c9ff; --result:#ffd38b; --water: 18, 83, 163; }
+.chapter:nth-of-type(4) { --light:#83c9ff; --result:#83c9ff; --water: 18, 83, 163; }
 
 .stage {
   position: sticky;
@@ -241,7 +241,7 @@
   stroke-dashoffset:calc(100 - 100 * var(--open));
   filter:drop-shadow(0 0 6px #b3f05d);
 }
-.return { stroke-dashoffset:calc(100 - 100 * var(--reveal)); filter:drop-shadow(0 0 5px #ffae50); }
+.return { stroke-dashoffset:calc(100 - 100 * var(--reveal)); filter:drop-shadow(0 0 5px #83c9ff); }
 .trench span {
   position:absolute;
   transform:translateX(-50%);

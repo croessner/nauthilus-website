@@ -36,3 +36,14 @@
   }
   .floor[data-dive-ready] .scene { display: none; }
 }
+
+/* The anchor is at the original portrait stop. Leave 26svh for the eye to settle. */
+.track {
+  position: absolute;
+  top: calc(164svh - 100dvh);
+  height: 146svh;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .floor[data-dive-ready] { min-height: 336svh; }
+}

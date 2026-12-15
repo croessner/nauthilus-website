@@ -47,10 +47,10 @@ const entryPoints = [
   },
   {
     title: 'Distributed identity',
-    service: 'IdP edge', fact: 'Directory offline', verdict: 'Retry later',
+    service: 'IdP edge', fact: 'Backend access', verdict: 'Authority only',
     id: 'edge',
-    scenario: 'Sign in at the edge.',
-    example: 'The edge handles browser sign-in. It asks a central authority for identity data over gRPC. If the directory is offline, the edge can ask the user to retry.',
+    scenario: 'Keep identity stores private.',
+    example: 'The internet-facing IdP handles browser sign-in and calls the authority over gRPC. In this setup, only the authority connects directly to your identity stores.',
     tags: 'gRPC identity proxy',
     description: 'Run browser sign-in at the edge while the central authority manages directory access, credentials and MFA data.',
     to: '/docs/configuration/identity-proxy',

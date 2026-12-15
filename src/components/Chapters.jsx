@@ -105,7 +105,7 @@ function Submersibles() {
         </defs>
         <path d="M132 354 C104 40 410 34 449 216" stroke="#9bd6ff" strokeDasharray="5 7" strokeWidth="2"/>
         <path className={styles.transmit} d="M132 354 C104 40 410 34 449 216" pathLength="100" stroke="#befd70" strokeWidth="5"/>
-        <path className={styles.return} d="M429 220 Q378 385 154 367" pathLength="100" stroke="#ffca77" strokeWidth="4"/>
+        <path className={styles.return} d="M429 220 Q378 385 154 367" pathLength="100" stroke="#83c9ff" strokeWidth="4"/>
       </svg>
       {['relay','authority'].map(name => (
         <div key={name} className={styles[name]}>

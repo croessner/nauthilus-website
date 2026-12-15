@@ -20,7 +20,7 @@
 .portrait {
   --width: min(112vw, 134svh, 1450px);
   position: absolute;
-  top: min(52%, calc(var(--edge, 100vh) - .225 * var(--width)));
+  top: min(52%, calc(var(--edge, 100vh) - (.225 + .004 * var(--detail, 0)) * var(--width)));
   left: 50%;
   width: var(--width);
   max-width: none;
@@ -32,7 +32,7 @@
   mask-composite: intersect;
 }
 @media (max-aspect-ratio: 1/1) {
-  .portrait { --width: 144vw; left: 46%; }
+  .portrait { --width: 144vw; left: calc(46% + 4% * var(--detail, 0)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .depth { display: none; }
@@ -61,4 +61,9 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .bubbles i { animation:rise 21s linear infinite; }
+}
+
+.depth:not([data-detail]) .portrait:nth-of-type(2),
+.depth[data-detail] .portrait:first-of-type {
+  visibility: hidden;
 }

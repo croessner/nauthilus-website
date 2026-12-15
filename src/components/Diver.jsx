@@ -10,24 +10,47 @@ export default function Diver() {
   const ref = useRef(null);
   useEffect(() => {
     const layer = ref.current;
-    const video = layer.querySelector('video');
+    const [portrait, closeup] = layer.querySelectorAll('video');
     const page = layer.parentElement;
     const hero = page.querySelector('header');
     const floor = page.querySelector('[data-finale]');
+    const track = floor.querySelector('#nautilus');
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     const enabled = () => motion.matches && !navigator.connection?.saveData;
-    let pending, target = 0, broken = false;
+    let pending, broken = false, closeupFailed = false;
+    let approach = 0, detail = 0;
 
-    // Keep at most one decode in flight. On fast scrolls skip obsolete frames.
-    function seek() {
-      if (!Number.isFinite(video.duration) || !video.duration || video.seeking || broken || !enabled()) return;
-      const frame = Math.round(target * (Math.round(video.duration * 24) - 1));
+    function load(video, name) {
+      if (video.hasAttribute('src')) return;
+      const suffix = window.innerWidth <= 760 ? '-small' : '';
+      video.src = `/img/dive/${name}${suffix}.mp4`;
+      video.load();
+    }
+
+    // Only one seek per decoder at a time. Both clips share frame 120.
+    function seek(video, progress) {
+      if (!Number.isFinite(video.duration) || !video.duration || video.seeking) return false;
+      const frame = Math.round(progress * (Math.round(video.duration * 24) - 1));
       const time = (frame + .25) / 24;
       if (Math.abs(time - video.currentTime) > .02) {
         video.currentTime = time;
-      } else if (video.readyState >= 2 && !layer.hasAttribute('data-ready')) {
+        return false;
+      }
+      return video.readyState >= 2;
+    }
+
+    function sync() {
+      if (broken || !enabled()) return;
+      const ready = seek(portrait, approach);
+      const near = detail >= .5 / 96 && !closeupFailed;
+      // Keep the previous frame visible until the requested one is decoded.
+      const showDetail = near && seek(closeup, detail);
+      if (!showDetail && (!ready || (near && layer.hasAttribute('data-detail')))) return;
+      layer.toggleAttribute('data-detail', showDetail);
+      if (!layer.hasAttribute('data-ready')) {
         floor.dataset.diveReady = '';
         layer.dataset.ready = '';
+        queue();
       }
     }
 
@@ -37,23 +60,23 @@ export default function Diver() {
       const h = window.innerHeight;
       const start = hero.getBoundingClientRect().bottom;
       const end = floor.getBoundingClientRect();
+      const shot = track.getBoundingClientRect();
       const entry = ease((h * .94 - start) / h);
-      if (!video.hasAttribute('src') && window.scrollY > 0 && start < h * 1.25) {
-        video.src = window.innerWidth <= 760 ? '/img/dive/descent-small.mp4' : '/img/dive/descent.mp4';
-        video.load();
-      }
+      if (window.scrollY > 0 && start < h * 1.25) load(portrait, 'descent');
 
-      // Reserve the closest part of the track for the clear water below support.
+      // Keep the original 164svh approach independent of the additional travel.
       const distance = Math.max(1, end.top - start);
       const journey = Math.max(0, Math.min(1, (h - start) / distance));
-      const arrival = Math.max(0, Math.min(1, (h - end.top) / end.height));
+      const arrival = Math.max(0, Math.min(1, (h - end.top) / (shot.top - end.top + h)));
       const light = ease((arrival - .26) / .54);
-      target = .54 * journey + .46 * ease(arrival / .96);
+      approach = .54 * journey + .46 * ease(arrival / .96);
+      detail = Math.max(0, Math.min(1, -shot.top / shot.height));
+      if (arrival > .12 && !closeupFailed) load(closeup, 'nautilus-macro');
       layer.style.opacity = entry * (.17 + journey * .13 + light * .7);
       layer.style.setProperty('--clear', light);
-      // Hand over to document scrolling once the seabed reaches the footer.
+      layer.style.setProperty('--detail', ease(detail));
       layer.style.setProperty('--edge', `${end.bottom}px`);
-      seek();
+      sync();
     }
     function queue() {
       if (pending == null && enabled() && !broken) pending = requestAnimationFrame(draw);
@@ -63,40 +86,46 @@ export default function Diver() {
       pending = null;
       delete floor.dataset.diveReady;
       delete layer.dataset.ready;
-      if (video.hasAttribute('src')) {
-        video.removeAttribute('src');
-        video.load();
+      delete layer.dataset.detail;
+      for (const video of [portrait, closeup]) {
+        if (video.hasAttribute('src')) {
+          video.removeAttribute('src');
+          video.load();
+        }
       }
       queue();
     }
-    function fail() {
-      if (video.hasAttribute('src')) {
+    function fail(event) {
+      if (!event.target.hasAttribute('src')) return;
+      if (event.target === closeup) {
+        closeupFailed = true;
+        queue();
+      } else {
         broken = true;
         reset();
       }
     }
-    video.addEventListener('loadedmetadata', seek);
-    video.addEventListener('loadeddata', seek);
-    video.addEventListener('seeked', seek);
-    video.addEventListener('error', fail);
-    motion.addEventListener('change', reset);
-    window.addEventListener('scroll', queue, {passive: true});
-    window.addEventListener('resize', queue);
+    const controller = new AbortController();
+    const {signal} = controller;
+    for (const video of [portrait, closeup]) {
+      for (const type of ['loadedmetadata', 'loadeddata', 'seeked']) {
+        video.addEventListener(type, sync, {signal});
+      }
+      video.addEventListener('error', fail, {signal});
+    }
+    motion.addEventListener('change', reset, {signal});
+    window.addEventListener('scroll', queue, {passive: true, signal});
+    window.addEventListener('resize', queue, {signal});
     queue();
     return () => {
-      motion.removeEventListener('change', reset);
-      window.removeEventListener('scroll', queue);
-      window.removeEventListener('resize', queue);
-      video.removeEventListener('loadedmetadata', seek);
-      video.removeEventListener('loadeddata', seek);
-      video.removeEventListener('seeked', seek);
-      video.removeEventListener('error', fail);
+      controller.abort();
       cancelAnimationFrame(pending);
     };
   }, []);
 
   return (
     <div ref={ref} className={styles.depth} aria-hidden="true">
+      <video className={styles.portrait} muted playsInline preload="none" tabIndex={-1}/>
       <video className={styles.portrait} muted playsInline preload="none" tabIndex={-1}/>
       <div className={styles.bubbles}><i/><i/><i/></div>
     </div>

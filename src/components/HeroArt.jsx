@@ -56,7 +56,7 @@ export default function HeroArt() {
   useEffect(() => {
     const player = video.current;
     if (playing) {
-      if (!player.src) player.src = '/img/nautilus.mp4';
+      if (!player.src) player.src = '/img/nautilus-chrome.mp4';
       player.play().catch(() => {});
     } else {
       player.pause();
@@ -65,7 +65,7 @@ export default function HeroArt() {
   return (
     <div className={styles.art} data-playing={playing}>
       <Network/>
-      <video ref={video} poster="/img/nautilus.jpg" muted loop playsInline preload="none" aria-hidden="true"/>
+      <video ref={video} poster="/img/nautilus-chrome.jpg" muted loop playsInline preload="none" aria-hidden="true"/>
       {motion && <button className={styles.pause} onClick={() => setPaused(!paused)}
         aria-label={paused ? 'Play animation' : 'Pause animation'}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

@@ -99,6 +99,13 @@
   width: 110%;
   margin: -8% 0 -3% -7%;
 }
+.art::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 49% 49% at 46% 46%, #020916f5 12%, #020e1edd 46%, #02132680 68%, transparent 100%);
+}
 .art video, .network {
   position:absolute;
   pointer-events:none;
@@ -108,7 +115,7 @@
   width:110%;
   top:-5%;
   left:-5%;
-  mix-blend-mode:screen;
+  mix-blend-mode:lighten;
 }
 .network {
   width:145%;

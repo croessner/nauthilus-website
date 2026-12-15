@@ -1,28 +1,47 @@
 .depth {
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:-1;
-  opacity:0;
-  overflow:hidden;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  visibility: hidden;
+  clip-path: inset(0 0 max(0px, calc(100% - var(--edge, 100vh))) 0);
+  overflow: hidden;
+  --clear: 0;
+}
+.depth[data-ready] { visibility: visible; }
+.depth::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#061c35, #031127 70%, #041329);
+  opacity: var(--clear);
 }
 .portrait {
-  position:absolute;
-  top:49%;
-  left:50%;
-  width:min(102vw, 1500px);
-  aspect-ratio:3/2;
-  transform:translate(-42%,-34%);
-  background:url('/img/dive/diver.webp') center / cover;
-  mask-image:radial-gradient(ellipse 32% 48% at 42% 42%,black 14%,transparent 99%);
-  filter:saturate(.58);
-  opacity:.22;
+  --width: min(112vw, 134svh, 1450px);
+  position: absolute;
+  top: min(52%, calc(var(--edge, 100vh) - .225 * var(--width)));
+  left: 50%;
+  width: var(--width);
+  max-width: none;
+  aspect-ratio: 3/2;
+  transform: translate(-50%, -50%);
+  filter: saturate(calc(.52 + .48 * var(--clear))) blur(calc(2.6px * (1 - var(--clear))));
+  mask-image: linear-gradient(transparent, black 16%, black 84%, transparent),
+              linear-gradient(90deg, transparent, black 19%, black 84%, transparent);
+  mask-composite: intersect;
+}
+@media (max-aspect-ratio: 1/1) {
+  .portrait { --width: 144vw; left: 46%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth { display: none; }
 }
 .bubbles {
   position:absolute;
-  left:55%;
-  top:53%;
-  opacity:.5;
+  left:45%;
+  top:39%;
+  opacity:calc(.5 * (1 - var(--clear)));
 }
 .bubbles i {
   position:absolute;
@@ -42,10 +61,4 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .bubbles i { animation:rise 21s linear infinite; }
-}
-@media (max-width:860px) {
-  .portrait { width:152vw; top:51%; opacity:.16; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .depth { display:none; }
 }

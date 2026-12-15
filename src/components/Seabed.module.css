@@ -12,7 +12,6 @@
   position:relative;
   width:min(116vw, max(540px, calc(150svh - 400px)), 1450px);
   aspect-ratio:3/2;
-  opacity:var(--light,1);
   mask-image:linear-gradient(transparent,black 16%,black 85%,transparent),
              linear-gradient(90deg,transparent,black 22%,black 83%,transparent);
   mask-composite:intersect;
@@ -28,4 +27,12 @@
     left:-5vw;
     mask-image:linear-gradient(transparent,black 16%,black 87%,transparent);
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .floor { min-height: 164svh; }
+  .floor[data-dive-ready] {
+    background: transparent;
+  }
+  .floor[data-dive-ready] .scene { display: none; }
 }

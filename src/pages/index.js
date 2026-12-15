@@ -151,7 +151,7 @@ function EntryPointsSection() {
 
 function SupportSection() {
   return (
-    <section className={styles.support}>
+    <section id="descent" className={styles.support}>
       <div className={clsx('container', styles.supportInner)}>
         <p className={styles.eyebrow}>Running it in production?</p>
         <Heading as="h2" className={styles.sectionTitle}>

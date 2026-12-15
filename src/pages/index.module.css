@@ -372,3 +372,7 @@
   }
   :global(body):has(.dive) :global(.footer__title) { margin-bottom:.45rem; }
 }
+
+.guideLink { margin: 2rem auto 0; text-align: center; }
+.guideLink a { color: #b6ec77; font-weight: 600; }
+.guideLink span { display: inline-block; margin-left: .35rem; }

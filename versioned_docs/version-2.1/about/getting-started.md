@@ -446,5 +446,5 @@ After basic setup, consider exploring:
 
 - Visit the [official website](https://nauthilus.org)
 - Subscribe to the [mailing lists](https://lists.nauthilus.org)
-- Check the [documentation](https://nauthilus.org/docs)
+- Check the [documentation](../intro.md)
 - Consider [commercial support](https://nauthilus.org) for enterprise deployments

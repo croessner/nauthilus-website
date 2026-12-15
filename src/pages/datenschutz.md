@@ -1,4 +1,5 @@
 ---
+description: Welche Daten beim Besuch von nauthilus.org verarbeitet werden und wie Sie Ihre Datenschutzrechte ausüben können.
 title: Datenschutz
 slug: /de/datenschutz
 ---

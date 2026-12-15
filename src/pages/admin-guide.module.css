@@ -1,0 +1,21 @@
+.label {
+  color: var(--accent);
+  margin: .5rem 0 1rem;
+  font: 650 .82rem/1.5 var(--ifm-font-family-monospace);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.label ~ h2 {
+  margin: 2.6rem 0 1.15rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--line);
+}
+.label ~ h2::before {
+  content: '';
+  display: block;
+  width: 2.8rem;
+  height: 3px;
+  background: var(--marker);
+  margin: calc(-1.8rem - 2px) 0 1.8rem;
+}
+.label ~ p { overflow-wrap: anywhere; }

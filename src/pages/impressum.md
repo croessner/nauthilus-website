@@ -1,4 +1,5 @@
 ---
+description: Anbieter, Kontakt, Umsatzsteuer-ID und rechtliche Angaben zur Nauthilus-Website.
 title: Impressum
 slug: /de/impressum
 ---

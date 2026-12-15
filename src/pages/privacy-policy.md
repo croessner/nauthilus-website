@@ -1,7 +1,7 @@
 ---
+description: How the Nauthilus website processes visitor data, how long it is kept and how to exercise your privacy rights.
 id: privacy-policy
 title: Privacy Policy
-description: Our privacy policy
 slug: /privacy-policy
 ---
 

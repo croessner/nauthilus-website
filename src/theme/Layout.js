@@ -1,6 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import Layout from '@theme-original/Layout';
 import panzoom from 'panzoom';
+import {useLocation} from '@docusaurus/router';
+import {PageMetadata} from '@docusaurus/theme-common';
+
+const indexDescriptions = {
+  '/blog/tags/': 'Browse Nauthilus engineering articles by topic, including observability, load testing and tracing.',
+  '/blog/authors/': 'Find authors and their articles on the Nauthilus engineering blog.',
+  '/search/': 'Search Nauthilus documentation for configuration options, API references and integration guides.',
+};
 
 export default function CustomLayout(props) {
   const lightboxRef = useRef(null);
@@ -209,5 +217,16 @@ export default function CustomLayout(props) {
     };
   }, []);
 
-  return <Layout {...props} />;
+  const {pathname} = useLocation();
+  const tag = pathname.match(/^\/blog\/tags\/([^/]+)\/?$/);
+  const description = tag
+    ? `Explore Nauthilus engineering posts about ${tag[1].replaceAll('-', ' ')}.`
+    : indexDescriptions[pathname];
+
+  return (
+    <>
+      {description && <PageMetadata description={description}/>}
+      <Layout {...props}/>
+    </>
+  );
 }

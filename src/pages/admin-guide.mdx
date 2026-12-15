@@ -1,0 +1,48 @@
+---
+title: "Mail, SSO and API policies for administrators"
+description: "Connect an IMAP proxy, require stronger MFA for web SSO, interpret Policy API decisions and test central Nauthilus rules before enforcement."
+---
+
+import styles from './admin-guide.module.css';
+
+<p className={styles.label}>Nauthilus · Administrator guide</p>
+
+# One policy engine, four admin questions
+
+Nauthilus evaluates authentication and authorization rules. A mail proxy can ask whether a user may sign in, while an application can ask whether that user may export a report. The integration determines what the caller sends and who enforces the decision.
+
+## How do I authenticate IMAP users behind a mail proxy? {#mail}
+
+Use the [HTTP authentication API](/docs/rest-api/#authentication-endpoints). For header authentication, send the login to `/api/v1/auth/header` with `Auth-Protocol: imap` and the user's credentials.
+
+**Which IP address counts?** Nauthilus accepts forwarded client IP and port headers only from an immediate peer in `runtime.servers.http.trusted_proxies`. Trust only the proxies you operate. Otherwise the address of the connection itself is used, which can group unrelated users behind one proxy.
+
+[Header configuration](/docs/rest-api/#current-configuration-references) · [How failed logins count toward a ban](/docs/configuration/brute-force/#counting-and-bans)
+
+## Can an admin dashboard require stronger MFA than other SSO apps? {#sso}
+
+Yes. Set `required_mfa_level` on the OIDC client or SAML service provider for the dashboard. With the default levels, a TOTP proof reaches level 2. A dashboard requiring level 3 needs a stronger proof, such as WebAuthn.
+
+**Registration alone is insufficient.** `require_mfa` controls enrollment, while `supported_mfa` controls which methods the user can choose. The current session needs a fresh proof at the required level.
+
+[Compare the three MFA settings](/docs/configuration/idp/mfa-assurance/#the-three-policy-axes) · [Browser SSO and step-up](/docs/configuration/idp/mfa-assurance/#browser-sso-and-step-up)
+
+## How does my API check whether a user can export a report? {#api}
+
+Call `POST /api/v1/policy/decisions` with one resource, a configured target and the facts its schema expects. For example, an export rule could check the user's project role. **Your application enforces the result.**
+
+Read the response's `effect`. A `permit` still requires the caller to handle mandatory obligations. Reject a `deny`. Never treat `indeterminate` or `not_applicable` as an automatic grant.
+
+[Build a decision request](/docs/guides/generic-policy-api/#request-contract) · [Interpret the response](/docs/guides/generic-policy-api/#response-contract)
+
+## Where do I define central policies and test a change? {#policy}
+
+In Nauthilus v4, use the top-level `policy` section. A namespace defines schemas and rules. Entries in `policy.targets` select the action, schema and evaluation mode for each target.
+
+Start the target in `mode: observe` to review decisions before enforcement. Compare expected and actual outcomes for allowed and denied requests, then switch to `mode: enforce` when the results match.
+
+[Policy configuration](/docs/configuration/auth-policy/#ownership-model) · [Rollout and verification](/docs/guides/generic-policy-api/#rollout-and-verification)
+
+---
+
+[Getting started](/docs/about/getting-started/) · [All documentation](/docs/intro/) · [Nauthilus integrations](/#architecture)

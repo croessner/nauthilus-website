@@ -1,5 +1,6 @@
 ---
-title: Leagal notice
+description: Legal information about the Nauthilus website, its service provider and professional liability insurance.
+title: Legal notice
 ---
 # Legal Notice
 

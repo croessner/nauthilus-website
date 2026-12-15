@@ -1,4 +1,5 @@
 ---
+description: Contact details, business registration and legal information for the provider of the Nauthilus website.
 title: Imprint
 ---
 # Imprint

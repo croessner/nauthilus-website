@@ -8,6 +8,7 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
+import Head from '@docusaurus/Head';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import {useRef} from 'react';
 import TourDialog from '@site/src/components/TourDialog';
@@ -140,6 +141,9 @@ function EntryPointsSection() {
             </Link>
           ))}
         </div>
+        <p className={styles.guideLink}>
+          <Link to="/admin-guide/">Admin questions about mail, SSO and API policies <span aria-hidden="true">→</span></Link>
+        </p>
       </div>
     </section>
   );
@@ -176,11 +180,29 @@ function SupportSection() {
   );
 }
 
+const description = 'Nauthilus is an open source policy engine for mail authentication, web SSO and API authorization. Apply central rules across IMAP, OIDC, SAML and HTTP services.';
+
+const software = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  '@id': 'https://nauthilus.org/#software',
+  name: 'Nauthilus',
+  url: 'https://nauthilus.org/',
+  description,
+  applicationCategory: 'SecurityApplication',
+  softwareVersion: latest.version,
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  isAccessibleForFree: true,
+  softwareHelp: {'@type': 'CreativeWork', url: 'https://nauthilus.org/docs/intro/'},
+  sameAs: 'https://github.com/croessner/nauthilus',
+};
+
 export default function Home() {
   return (
-    <Layout
-      title="Central policy engine for authentication and authorization"
-      description="Nauthilus is an open source central policy engine for authentication and authorization: one consistent decision for mail, web SSO (OIDC, SAML 2.0), APIs and identity flows.">
+    <Layout title="Policy engine for mail, SSO and API authorization" description={description}>
+      <Head>
+        <script type="application/ld+json">{JSON.stringify(software)}</script>
+      </Head>
       <div className={styles.dive}>
         <Ocean/>
         <Diver/>

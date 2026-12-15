@@ -7,6 +7,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import { createRequire } from 'module';
 import fs from 'node:fs';
+import searchIndexes from './scripts/search-indexes.mjs';
 import { fileURLToPath } from 'node:url';
 
 // Determine the latest product release including patch (e.g. 4.1.2).
@@ -161,6 +162,8 @@ const config = {
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/',
+  trailingSlash: true,
+  customFields: {docsVersion: latestDocsVersionLabel},
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -241,6 +244,8 @@ const config = {
           },
         },
         blog: {
+          blogTitle: 'Engineering blog',
+          blogDescription: 'Technical articles on operating Nauthilus, from authentication load testing to distributed tracing with OpenTelemetry.',
           showReadingTime: true,
           editUrl: 'https://github.com/croessner/nauthilus-website/tree/main',
         },
@@ -267,39 +272,7 @@ const config = {
         requestCredentials: 'same-origin',
         requestTimeout: 60000,
       },
-      metadata: [
-        { name: 'keywords', content: 'policy engine, policy decision point, authentication, authorization, brute-force protection, OIDC, SAML2, MFA, IMAP, SMTP, Dovecot, Postfix, LDAP' },
-        { name: 'twitter:card', content: 'summary_large_image' },
-        { property: 'og:title', content: 'Nauthilus - Central policy engine for authentication and authorization' },
-        { property: 'og:description', content: 'One consistent decision for mail, web SSO, APIs and identity flows. Facts in, decision out: open source, observable, safe to change live.' },
-        { property: 'og:url', content: 'https://nauthilus.org' },
-        { name: 'twitter:title', content: 'Nauthilus - Central policy engine for authentication and authorization' },
-        { name: 'twitter:description', content: 'One consistent decision for mail, web SSO, APIs and identity flows. Facts in, decision out: open source, observable, safe to change live.' },
-      ],
-      headTags: [
-        // Declare a <link> preconnect tag
-        {
-          tagName: 'link',
-          attributes: {
-            rel: 'preconnect',
-            href: 'https://nauthilus.org',
-          },
-        },
-        // Declare some json-ld structured data
-        {
-          tagName: 'script',
-          attributes: {
-            type: 'application/ld+json',
-          },
-          innerHTML: JSON.stringify({
-            '@context': 'https://schema.org/',
-            '@type': 'Organization',
-            name: 'Nauthilus',
-            url: 'https://nauthilus.org/',
-            logo: 'https://nauthilus.org/img/logo.png',
-          }),
-        },
-      ],
+      metadata: [{name: 'twitter:card', content: 'summary_large_image'}],
 
       // Social card (og:image / twitter:image), taken from the promo video.
       image: 'img/nauthilus-social-card.jpg',
@@ -424,6 +397,7 @@ const config = {
   },
   plugins: [
     cookbookFilesPlugin,
+    searchIndexes,
     [
       'docusaurus-plugin-openapi-docs',
       {

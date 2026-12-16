@@ -738,6 +738,10 @@ storage:
         - "sentinel-2:26379"
 ```
 
+Nauthilus sends reads and writes to the current master. The Sentinel addresses serve master discovery and failover;
+list several of them so that Nauthilus still finds the master when one Sentinel is down. Listing more than one address
+does not route reads to the replicas, and `replica` addresses are ignored while Sentinel is configured.
+
 A `sentinels` block whose fields are all empty, as printed by `nauthilus -d`, means that Sentinel is not configured.
 As soon as any Sentinel field is set, the block is validated strictly: `master` is required and `addresses` must list
 at least one Sentinel, so `master` with `addresses: []` fails validation.

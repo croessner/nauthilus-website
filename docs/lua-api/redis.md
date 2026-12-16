@@ -40,7 +40,9 @@ local result, error = nauthilus_redis.register_redis_pool(name, mode, config)
 - * **standalone** - Configure a simple standalone Redis instance
   * **cluster** - Configure a Redis cluster
   * **sentinel** - Configure a Redis sentinel
-  * **sentinel\_replica** - Configure a failover client primaryly for read requests
+  * **sentinel\_replica** - Configure a failover client for read requests. Each new connection may go to a different
+    replica, so a script uploaded through such a pool reaches only some replicas. Run uploaded scripts through a
+    `sentinel` pool instead.
 - `config` (table) - The configuration parameters for the new pool
   * **address** (string) - Address for the standalone system (master or replica)
   * **addresses** (table) - List of addresses for clusters and sentinels
@@ -83,7 +85,7 @@ local custom_pool, err_redis_client = nauthilus_redis.get_redis_connection("my_c
 
 Now you can use **custom\_pool** as the first argument to each Redis function.
 
-You can define as many pools as you like. Currently supported is "standalone", "sentinel" and "cluster".
+You can define as many pools as you like. Currently supported are "standalone", "sentinel", "sentinel_replica" and "cluster".
 
 Documentation for the parameters is TODO.
 

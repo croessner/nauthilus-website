@@ -187,6 +187,16 @@ refused with `403`. If OIDC Bearer authentication is not enabled, a scoped hook 
 only. Missing or invalid credentials return `401`; a valid Bearer token or Basic credential without any required scope
 returns `403`.
 
+Each entry of `scopes` must be a scope token, as for `required_scopes` of a native plugin hook: printable ASCII
+without spaces, double quotes or backslashes (RFC 6749). Loading trims every entry and drops a repeated one, so the
+hook compares the token the issuer hands out; it refuses an empty or malformed entry and a hook with more than 32
+entries, counted before repeats are dropped. A configuration that an older release accepted with such an entry no
+longer loads; correct the entry before upgrading.
+
+A managed OIDC client may carry a hook scope only when the writer at the management API holds that scope. Before a hook
+requires a scope that was an ordinary scope until then, look at which clients already carry it: a client that has it
+gains the right of the hook.
+
 Do not set `public: true` merely to restore the pre-hardening behavior of an unscoped hook. Use it only when anonymous
 access to that script and its output is intentional. When `scopes` are present, the scope requirement takes
 precedence; omit `public` to keep the configuration unambiguous.

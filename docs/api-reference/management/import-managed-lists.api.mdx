@@ -1,0 +1,66 @@
+---
+id: import-managed-lists
+title: "Bring the managed lists to the state of a document."
+description: "Needs nauthilus:config_write or nauthilus:admin. Takes a document as the export writes it, of at most 8 MiB and 10000 lists, and works like the other imports: a list the store does not hold is created, one that differs is replaced, one that is stored as the document names it is left alone, and prune=true also deletes every list the document does not name. A document that breaks a rule anywhere answers 422 (errors name the fields by their place, such as lists[3].elements[7]) and nothing is written; that includes a document without the list, two entries that name one list, and a list of another type than the stored one. A document the reader cannot take answers 400. An import that could not finish answers with the problem import-incomplete, which carries the report. dry_run=true reports what the import would do and stores nothing."
+sidebar_label: "Bring the managed lists to the state of a document."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Bring the managed lists to the state of a document."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/lists-import"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. Takes a document as the export writes it, of at most 8 MiB and 10000 lists, and works like the other imports: a list the store does not hold is created, one that differs is replaced, one that is stored as the document names it is left alone, and prune=true also deletes every list the document does not name. A document that breaks a rule anywhere answers 422 (errors name the fields by their place, such as lists[3].elements[7]) and nothing is written; that includes a document without the list, two entries that name one list, and a list of another type than the stored one. A document the reader cannot take answers 400. An import that could not finish answers with the problem import-incomplete, which carries the report. dry_run=true reports what the import would do and stores nothing.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./import-managed-lists.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./import-managed-lists.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./import-managed-lists.StatusCodes.json")}
+>
+
+</StatusCodes>

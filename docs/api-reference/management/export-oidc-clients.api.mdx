@@ -1,0 +1,66 @@
+---
+id: export-oidc-clients
+title: "Export the managed OIDC clients of a tenant as a document."
+description: "Needs nauthilus:config_write or nauthilus:admin: the document carries the digests of the client secrets, which are what a secret is checked against, so a read scope does not open it. The body is the document and nothing else: the managed clients in the order of their identifiers, in the syntax of the configuration file (identity.oidc.clients), so that it can be stored, compared, imported again, or included by a configuration file to hand a client over to the file (the client list of the file is read at start, so that takes a restart). JSON is YAML, so the loader of the configuration file reads it as it is. Clients of the configuration file, deleted clients and dynamically registered clients are no part of it. Every export writes an audit line that names the caller. The answer comes from the copy of the managed resource store this instance holds; min_revision makes it wait for a write another instance answered."
+sidebar_label: "Export the managed OIDC clients of a tenant as a document."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Export the managed OIDC clients of a tenant as a document."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/identity/oidc/clients-export"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin: the document carries the digests of the client secrets, which are what a secret is checked against, so a read scope does not open it. The body is the document and nothing else: the managed clients in the order of their identifiers, in the syntax of the configuration file (identity.oidc.clients), so that it can be stored, compared, imported again, or included by a configuration file to hand a client over to the file (the client list of the file is read at start, so that takes a restart). JSON is YAML, so the loader of the configuration file reads it as it is. Clients of the configuration file, deleted clients and dynamically registered clients are no part of it. Every export writes an audit line that names the caller. The answer comes from the copy of the managed resource store this instance holds; min_revision makes it wait for a write another instance answered.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./export-oidc-clients.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./export-oidc-clients.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./export-oidc-clients.StatusCodes.json")}
+>
+
+</StatusCodes>

@@ -1,0 +1,66 @@
+---
+id: replace-saml-service-provider
+title: "Replace the settings of a managed SAML service provider."
+description: "Needs nauthilus:config_write or nauthilus:admin. The body carries every setting; one it leaves out returns to its default. A body without entity_id takes the one of the query; one that names another service provider answers 422. The creation time stays as it is. If-Match is required: the ETag the caller read, or * to replace the service provider whatever its revision."
+sidebar_label: "Replace the settings of a managed SAML service provider."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "put api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Replace the settings of a managed SAML service provider."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"put"}
+  path={"/api/v1/identity/saml/service-provider"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. The body carries every setting; one it leaves out returns to its default. A body without entity_id takes the one of the query; one that names another service provider answers 422. The creation time stays as it is. If-Match is required: the ETag the caller read, or * to replace the service provider whatever its revision.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./replace-saml-service-provider.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./replace-saml-service-provider.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./replace-saml-service-provider.StatusCodes.json")}
+>
+
+</StatusCodes>

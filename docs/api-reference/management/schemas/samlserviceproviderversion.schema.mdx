@@ -1,0 +1,31 @@
+---
+id: samlserviceproviderversion
+title: "SAMLServiceProviderVersion"
+description: "One version of a managed service provider: when it was stored, by whom and by which operation, and the settings it stored. The version of a deletion carries no settings."
+sidebar_label: "SAMLServiceProviderVersion"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"revision":0,"time":"2024-07-29T15:51:28.071Z","actor":"string","operation":"create","deleted":true,"settings":{"entity_id":"string","name":"string","acs_url":"string","slo_url":"string","slo_back_channel_url":"string","logout_redirect_uri":"string","cert":"string","authn_requests_signed":true,"logout_requests_signed":true,"logout_responses_signed":true,"allowed_attributes":["string"],"require_mfa":["string"],"supported_mfa":["string"],"required_mfa_level":0}}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"SAMLServiceProviderVersion"}
+>
+</Heading>
+
+
+
+One version of a managed service provider: when it was stored, by whom and by which operation, and the settings it stored. The version of a deletion carries no settings.
+
+<Schema
+  {...require("./samlserviceproviderversion.Schema.json")}
+>
+
+</Schema>

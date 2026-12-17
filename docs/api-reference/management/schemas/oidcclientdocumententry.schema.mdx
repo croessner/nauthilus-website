@@ -1,0 +1,31 @@
+---
+id: oidcclientdocumententry
+title: "OIDCClientDocumentEntry"
+description: "One client of a document, with the keys of identity.oidc.clients in the configuration file. An export writes every switch out and leaves out a lifetime of zero. An import gives a key the document leaves out the default of a create. A key the API does not know is refused."
+sidebar_label: "OIDCClientDocumentEntry"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"name":"string","redirect_uris":["string"],"scopes":["string"],"grant_types":["authorization_code"],"token_endpoint_auth_method":"none","client_public_key":"string","client_public_key_algorithm":"RS256","post_logout_redirect_uris":["string"],"frontchannel_logout_uri":"string","frontchannel_logout_session_required":true,"backchannel_logout_uri":"string","access_token_type":"jwt","require_pkce":true,"require_mfa":["string"],"supported_mfa":["string"],"required_mfa_level":0,"client_id":"string","client_secret_digest":"string","access_token_lifetime":"string","refresh_token_lifetime":"string"}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"OIDCClientDocumentEntry"}
+>
+</Heading>
+
+
+
+One client of a document, with the keys of identity.oidc.clients in the configuration file. An export writes every switch out and leaves out a lifetime of zero. An import gives a key the document leaves out the default of a create. A key the API does not know is refused.
+
+<Schema
+  {...require("./oidcclientdocumententry.Schema.json")}
+>
+
+</Schema>

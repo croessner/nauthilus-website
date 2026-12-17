@@ -1,0 +1,66 @@
+---
+id: import-oidc-clients
+title: "Bring the managed OIDC clients of a tenant to the state of a document."
+description: "Needs nauthilus:config_write or nauthilus:admin. Takes a document as the export writes it, of at most 8 MiB and 10000 clients. A client the store does not hold is created, one that differs is replaced and keeps its creation time, one that is stored as the document names it is left alone; prune=true also deletes every managed client the document does not name. The document decides: the import asks for no revision and overwrites what another caller stored. A document that breaks a rule anywhere answers 422 (errors name the fields by their place, such as identity.oidc.clients[3].redirect_uris[0]) and nothing is written; that includes a document without the client list, an identifier a client of the configuration file holds, and a client_secret, because a document carries digests only. A digest is taken as it is: the minimum length of a secret cannot be checked on it. A document the reader cannot take answers 400: a key a managed client cannot have, a value of the wrong type, or a key that is named twice. The writes are single changes, each with its audit line, and not one transaction. An import that could not finish answers with the problem import-incomplete, which carries the report: 409 when a client failed for a reason of its own (such as the identifier of a client that was deleted less than the grace period ago), 503 with Retry-After when the store stopped answering or the import used up its time of 5 seconds for starting writes. Repeating the import finishes the work, because every write only moves a client towards the document. A created client is a new client: what was issued to a client of the same identifier before does not belong to it. dry_run=true reports what the import would do and stores nothing; it holds the document against the copy of the store this instance holds and does not ask the store. Every import also decides by that copy which clients need no write and which ones to prune: a change another instance stored a moment before, and a record this instance refuses as invalid, can escape it. A second run shows the first, the configuration status the second."
+sidebar_label: "Bring the managed OIDC clients of a tenant to the state of a document."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Bring the managed OIDC clients of a tenant to the state of a document."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/identity/oidc/clients-import"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. Takes a document as the export writes it, of at most 8 MiB and 10000 clients. A client the store does not hold is created, one that differs is replaced and keeps its creation time, one that is stored as the document names it is left alone; prune=true also deletes every managed client the document does not name. The document decides: the import asks for no revision and overwrites what another caller stored. A document that breaks a rule anywhere answers 422 (errors name the fields by their place, such as identity.oidc.clients[3].redirect_uris[0]) and nothing is written; that includes a document without the client list, an identifier a client of the configuration file holds, and a client_secret, because a document carries digests only. A digest is taken as it is: the minimum length of a secret cannot be checked on it. A document the reader cannot take answers 400: a key a managed client cannot have, a value of the wrong type, or a key that is named twice. The writes are single changes, each with its audit line, and not one transaction. An import that could not finish answers with the problem import-incomplete, which carries the report: 409 when a client failed for a reason of its own (such as the identifier of a client that was deleted less than the grace period ago), 503 with Retry-After when the store stopped answering or the import used up its time of 5 seconds for starting writes. Repeating the import finishes the work, because every write only moves a client towards the document. A created client is a new client: what was issued to a client of the same identifier before does not belong to it. dry_run=true reports what the import would do and stores nothing; it holds the document against the copy of the store this instance holds and does not ask the store. Every import also decides by that copy which clients need no write and which ones to prune: a change another instance stored a moment before, and a record this instance refuses as invalid, can escape it. A second run shows the first, the configuration status the second.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./import-oidc-clients.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./import-oidc-clients.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./import-oidc-clients.StatusCodes.json")}
+>
+
+</StatusCodes>

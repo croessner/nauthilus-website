@@ -1,0 +1,66 @@
+---
+id: get-oidc-client-history
+title: "List the versions the store keeps of a managed OIDC client."
+description: "Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Every write of a managed client stores a version in the same transaction as the client: the store keeps the newest 20. No version carries a secret or its digest. A deleted client keeps its history until its identifier is free again; a new client under the identifier starts a history of its own. The history is read from the store, so the instance needs to reach it."
+sidebar_label: "List the versions the store keeps of a managed OIDC client."
+hide_title: true
+hide_table_of_contents: true
+api: eJztW21z2zYS/isYzX1w5iT5JXba2Dc34yTu1W3aeOzkMne5nAqRkMSYBFiCtKJ6fL/9nl0AJCVSrnPTD72pP1kmgcViX55dLJa3g1LO7eD4w+DN+auXL9NE6dIOPg4HJleFLBOjz+PB8WCuyub9t4ktTbEaDAexslGR5DQMg35UKrZCy6pcJGlljyOjZ8l8UigZD7uPl0VSqqEwReuVjLNEj8XZjSpWggcIMxNSZFLLuYpFxOsLWl5ZPMc4i7VFokW5UMLKTImykNrKiHgS0vJzN+3YjaG54lqp3L3TaqlsKQ72xuJHUxOMZFEkvIRVUaFKYjMprYiTOUaPxamIVarKhiVHkIYsnHREpcsk5SdJjBHJLFGgYcWsUErIuUz0Cchj+UCi0jFGEE+tCbaURUl8BLKQB9E0S8jpLcaG56BMggZ5kzUbHQprHEkNSjqi/ZKSSkOjowVojaFHbLKCtFewg9vBVEbX0UJqrdIX0iYRHn68G64/V7JQBb+AqeSygOBLiI7na/wDa3C7miQx6CdkHrksF/hdqJ+rpFCwqrKoFNaOFiqTg+PbQbnKaaIti0TPB0S3BFGa+u8Pp6N/ytEve6PnH5uf48l/Rh9v94b7B1/d/Wlwt2mOb9clCcE1tjAe0I48p6XSUpeBzZ8rxbbd8DmTqb2H0e7CTE8QdbHzU6xmskrLn8TMeO1meZpESSn8G+HWH4rlIoFGsJgRMscY2N8yKRemKnleLeYnZH9uEl7IknRf6WsNmyA7XXirD04DVzFVEYGaF0EBiuRY8Cxtl1CbONw7JJp5AuXGIoVJKU3WOtfsaGurY1Is4F8gp4MpBm6MTlcQ7UeSns2NtsqSvA729uhPVz3e3ey6cgAKaUxOOUsKy/YJyMAKJRFhyUSMTLufLFG67WrGTD+pqFxT4oc1gwwLE9LlBWFdmThem1F9iq7nNS+BFLKLhe3ddfcDYMtsH7/rRN7omkgfDh7DYhTpQCyhcvZ3AO0UyLkABpCa+DcZVY3mZGXS2ZPD1ziJCQ0YMRjqhjzT/V+W2DfBmqf+RRjZEoHjniGzPVObeo3xhrIKdZPQTDwuE3hpKyB1dVYPbiSawGDmgKjhAG6XydI9enbYqygXEwKVYIye9xPnyJABgaZJU0FAGGTmBxGeOEZ7cKzmIJalGvEojIYLmaJveJe/SKYphwZoblkYaK219DBEOVnFYDJNYDTEsWVsv2sLrmcxpauMnQPhoFSshDyVkXJBAVplhijUkdlmuSnYrSAGksIAgSGMu4e4ZTLXKqc/2mhFKlzfJoY4a24scy5vVAsVfLAMRkrUmhl1FMZDssEwihbrjFrAHb3x0Sgg39TScwLoxkrHDtg5yrc2NzUmVVLf5/CwpMgUsdNKbfSd+DMItt+PjbX3tXQd3BCrwyTezDje3o8ha6T6kim2Kk4dZJpcq5BLnV6cMxDgX8jERFXGiKMoNUO2pudi6uNSmswUGbUNESxMjwxyIEsUIGijIRAOHTU1p2dbZ2mcF1bOVoGVKYRnFCPDuru7sN01t0x+fq30HFnGMSLOpiBeJRaWvXLe7JXRCiasEcgWABSVE2RDfRiPFc4ddD896KL4tnzg7DN8XQTa4t3lOUTF2ReFdxawT3U4u+OUpVyNTRJHY6+siVOWHUPtZon/1zg9FouyzEGU/hAySZEakzNOLYwtOcvGIkVyQwhUWZgEhUyfXWsI4KYrDBtB6PdL4dnhw6VwxeTafphBG9Jek98Ngyg47riRfqvslus2a5m/ORL9ckKr9jG5ha0GlOjQYYrkF97wJDKxQz+k53YxKc210oxuG0bkUjZOoLsEXMzzuwO0sCaRzwlmldI0Tf4j5I1MUjlNlQsbtNZE6Tg3CFETIjtBprUwPSlIwz7D6DCkKw7JJlPO1zef5jABdiJW/+RarSaflmUXg9ub66E7dmiayet1NebVNKW3G/T9QModkEcSCpCKAQHQuSVnJjjDG8VpCoG2JwAUX51wvCXcdmDt2XFL0QoMJW0ID9yEjLnOSjgdNoKM/uL7l2cs8g65X4GTr/efH/QBqyNADDtP2hRByNOw6cur0zDuYO/wa2KJqIop7ZwlUzYE1Wckz7SbZ0dHT79y7qvFWXxwdLT/nMj47EqmlSKzUoQwKYhDPxdnP4hpauD6BHLYk7h49+L1+Uvx/dk/vNQcfiucanAmVp8hLBwJfNLHU4dMZYGggLiDBENEpLAZoYNyWOIQ3S8kOXuaQcTIEM/Z0F2ggtY5H6FloYuq8NrmKMJB56QbkFzyAt2SuDgMeF1/9/77K0LPsXiDc8ZWcXuTgSzILHw+E4wPe4cDEmU6ys69JbPFSd2cksE+jvMyipBQkKxYN5QgmoopU8yyplVhYGKC8tobR7NQ/ZY2kekcqFEusvu8+/Lq4OgZ/j+LX12ddj2VlF/TqYNZcKs17yQXs2PR9m0mztwRMkxSM4fDTH6b2AeiswKnNV8oCMRBszdE9I3FoZFynUlzHOgkX5jZqkbcu0h/kaqJuMClh0Xc/gVdKCJDsdZFjYlbf7tuCXspK5c/V4pDjN/oJL+O1AMyzbYqqYTi89Zt+LfDqI0hG97yJKRrEfZkgLZVwWdJM5v5I6ARXPkQ7DPLxCqfIzlus5l8eNglu7BVTscHiPKLpwZToJmTFOiR9h71skQnGQl5746PY2VK75vC5UuTZUZfhbSbSkC/njzX6W3wM9Zyby49bOW63bR1zUgC1YcdWZuNdbIqt9qJ2MPCqaKyjDt1uNKSZxmM3MDKi7F4QUDvQBgOTUQnvXx5Vbeyod8Ty/2MjQf9an8dNDi4+9g/4u/ueIX5va9DwfuO3x/u7XdPbKcVZSulz58pAmYJYAyhg6oiGpE6iX+zSpYqClN0yyDuca8DhT2d0ZBLX5ur9/O0u59LLEclK2xENlsjLQBbEFCvndICVy5n/91u8LD/iF34TVINjCBwAY6Vr6tPTcxFdUrdvnkpnh8efUU2iaQ9O+FslVOrUqWpD7fS0pkllwXyvamMR4H4zuHeHrDWI8XIh5VRnFg6AcQMte7hCDyMZpyJYdIhJvnnZqmpsuf/U59hjrY9L9xFYNZzzAqFrBFMEE5JNWXOv/xTWsXVl2nG/sGTYTBQzxyeHhy06dRaxouv8YKTu1Gl63OM2Dnae0pl6VnJdxabr6Uv6dCJj09zKy9vHDud0ClzPNXCVZhcTSJoZQYksYu6Vs2JnBs3SnRkspw2z6kbXzRZpUTjuuc88LweRybq81qyiUtVFqsRs91rnQHguqdZX9FAkFxKRM2pmrkaYq5knTF6EzgRNkRmATm5s+6m7khF/LxPTw7ZtriWt8o//7qLbUBW17KbgwhOBQhyBGWZyqYkd8ZlOMTpxflmsZbXCT6IQF/KsuoprW9LjDbYWqvQUFwRyEyOm0tCz+vxX8jl/uorr+z9PQmm52WLRksYaO80RpqHVflniUq51geTnRYISLD2okqVuySkFfyJhi2iCscZVwjwR7hwMePs5d4bgrbceelBvZGOwN37/tLMlq0zYBLePLA0zUNdLlTXE+uCdfBzdzoau4RfqYnsrRb3lMk3V3wfKrnr93py8zYWKS08ks78sbtqXU8NLpwF1eHh+WN4eAwPj+HhMTw8hofH8LAZHo76jkeP4eExPDyGh8fw8Bge/tjhAY/DVS31yLqmxQX+2ZV5snuzvxvuFnbpbmHXw/fubd1ldre7qLtprSpuQhNlVUC+g9spjPRdkd51rzGCQYP5PDUr7qeg0eLd5WsygRtZJISerEpPxsUxLrOCBPcMHO/u1r4xVp8l4dwYcNd1rKk1KfUNhkWC2fVyQjfI0CIJjroBQ3/pFXcdMEu5AQStfINprU7iaeBbLfkOxF9ob96AxL4aecFUeq7cT7yPuMDJPPFa7TH+Coz58A2t2xlxA4b+xzfB2r57/7bDnmNqFPouhSPu7g0cRrbgiMdOFHkyXa76Our6Bdf/JqUXDQG/d7lWpHaZSqXBJ5woYgeohSN2aPC4xcSYV+H2hDFcoyBYeiJyunW0/kK3JWzeB1xX0fUwEKvpuXK3QH6jQDn+8WVL2yehLk39F9yxysA5bQuamgxXIZb6lpLQYuS7SnyDXE9j829iB20FUE6xxl/ocnfNuDOZJSl3w1jPmeurdXwft1vkW9X4uqV4XbEi9JLY0MoJj32DNImaskLzlW235Af/nLgWclCdFmAL6STZLxFh/v3NLDcI0w1aLwmXqxGNSEYLN7tNbYbRC2W7VOtOuR2V8C29A5is3qWLxgzZdPG+0tGiMJpu5D+ZKRJLGvPDN6dM+b2a0pVMkGBNg9639N3zXUItgm5PmmNg27cMbs9rEzgvdj9dEp0a6ZK1jT25tLTkHn7LLcN1E27bX9w+Qmzxr8Y9WkBCG6UVzBEnEVCuHzsqjvrGZxfsUtzwAO8wOnQE87whyc3NWt8gWy938C1xliHQ9arLlbb3m2YQgN+fo7TJWc04dQJyNkCUe1TjprtAneiZYRf2AbuJUD80AAVfaPrAMehmv+O/L5ExF9S611IWnUdyasFlvMxg4YmGZcuIkObbt28vuPPRVlNLXUmvVkBJCjoVYnwGEDTX1GXJh70CaTakXtB3ItnGdsbiwjUCnccXvJyJTOo9ySyBgLXgC1V7tLsibXUR0eTI72H8Lx0aPoDSTRfl4DV8ud1iajtfyaxddLPHhh7WDYHdNmeMx2+B/m+/BfKBj/rCdvMUrJHdVC55dMntBxwgE3IecpmQ4FJLC1LcuvnQ4tdx+5OLkOciHaSeVCJzW+e3d/TYfXlD2W8ob9Tf3my1sz/6tzZb9MUtjc2HTXxOxAP+NCecDL5Q0juX/uz4hG1t+5dVW1gKR2G9ajMUWG0s5Y5aolyRhTl07085MrVmdpoLaGv1WexvZ5SOEZa0G6p8mjz1X7Xd9vPEVplElD6883nu3V3NaEh9291DW+dfIDtemiJuzc/9I+5FufsvD9ZFkg==
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List the versions the store keeps of a managed OIDC client."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/identity/oidc/clients/{client_id}/history"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Every write of a managed client stores a version in the same transaction as the client: the store keeps the newest 20. No version carries a secret or its digest. A deleted client keeps its history until its identifier is free again; a new client under the identifier starts a history of its own. The history is read from the store, so the instance needs to reach it.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-oidc-client-history.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-oidc-client-history.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-oidc-client-history.StatusCodes.json")}
+>
+
+</StatusCodes>

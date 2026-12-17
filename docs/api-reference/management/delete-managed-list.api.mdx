@@ -1,0 +1,66 @@
+---
+id: delete-managed-list
+title: "Delete a managed list."
+description: "Needs nauthilus:config_write or nauthilus:admin. A consumer that references the list finds none as soon as the change arrives: a policy condition on it cannot be decided, an allowlist on it admits nothing, and relay domains on it know no domain. The name stays unusable for auth.controls.managed_lists.deletion_grace_period. If-Match is required, as for a replace."
+sidebar_label: "Delete a managed list."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "delete api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a managed list."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/api/v1/lists/{name}"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. A consumer that references the list finds none as soon as the change arrives: a policy condition on it cannot be decided, an allowlist on it admits nothing, and relay domains on it know no domain. The name stays unusable for auth.controls.managed_lists.deletion_grace_period. If-Match is required, as for a replace.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./delete-managed-list.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./delete-managed-list.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./delete-managed-list.StatusCodes.json")}
+>
+
+</StatusCodes>

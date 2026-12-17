@@ -1,0 +1,66 @@
+---
+id: create-oidc-client
+title: "Create a managed OIDC client."
+description: "Needs nauthilus:config_write or nauthilus:admin. A client that signs in with a secret gets the secret of client_secret (at least 32 characters) or, without one, a secret the server generates and returns this once; only a digest is stored. A private_key_jwt client gets no secret and names its public key in client_public_key. An identifier a client of the configuration file holds answers 409, and so does the identifier of a client that was deleted less than the grace period ago (free_at tells when it is free). dry_run=true checks the client and stores nothing."
+sidebar_label: "Create a managed OIDC client."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Create a managed OIDC client."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/identity/oidc/clients"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. A client that signs in with a secret gets the secret of client_secret (at least 32 characters) or, without one, a secret the server generates and returns this once; only a digest is stored. A private_key_jwt client gets no secret and names its public key in client_public_key. An identifier a client of the configuration file holds answers 409, and so does the identifier of a client that was deleted less than the grace period ago (free_at tells when it is free). dry_run=true checks the client and stores nothing.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./create-oidc-client.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./create-oidc-client.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./create-oidc-client.StatusCodes.json")}
+>
+
+</StatusCodes>

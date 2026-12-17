@@ -1,0 +1,66 @@
+---
+id: rollback-saml-service-provider
+title: "Restore the settings of an earlier version of a managed SAML service provider."
+description: "Needs nauthilus:config_write or nauthilus:admin. The settings of the version become the newest version, as a replace with them would; the service provider keeps its creation time. A deleted service provider cannot be rolled back; it comes back as a new one. If-Match is required, as for a replace."
+sidebar_label: "Restore the settings of an earlier version of a managed SAML service provider."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Restore the settings of an earlier version of a managed SAML service provider."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/identity/saml/service-provider/rollback"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. The settings of the version become the newest version, as a replace with them would; the service provider keeps its creation time. A deleted service provider cannot be rolled back; it comes back as a new one. If-Match is required, as for a replace.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./rollback-saml-service-provider.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./rollback-saml-service-provider.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./rollback-saml-service-provider.StatusCodes.json")}
+>
+
+</StatusCodes>

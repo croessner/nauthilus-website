@@ -1,12 +1,12 @@
 ---
 id: oidcclientlifetimes
 title: "OIDCClientLifetimes"
-description: "The lifetimes of the tokens of a managed client, in seconds."
+description: "The durations of a managed client, in seconds."
 sidebar_label: "OIDCClientLifetimes"
 hide_title: true
 hide_table_of_contents: true
 schema: true
-sample: {"access_token_lifetime":0,"refresh_token_lifetime":0}
+sample: {"access_token_lifetime":0,"refresh_token_lifetime":0,"consent_ttl":0}
 custom_edit_url: null
 ---
 
@@ -22,7 +22,7 @@ import Heading from "@theme/Heading";
 
 
 
-The lifetimes of the tokens of a managed client, in seconds.
+The durations of a managed client, in seconds.
 
 <Schema
   {...require("./oidcclientlifetimes.Schema.json")}

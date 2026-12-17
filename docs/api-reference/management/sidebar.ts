@@ -1288,6 +1288,18 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/management/schemas/oidcclientcustomscope",
+          label: "OIDCClientCustomScope",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/oidcclientclaimmappings",
+          label: "OIDCClientClaimMappings",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/management/schemas/oidcclientdocument",
           label: "OIDCClientDocument",
           className: "schema",

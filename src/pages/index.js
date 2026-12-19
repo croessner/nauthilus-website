@@ -12,7 +12,14 @@ import Head from '@docusaurus/Head';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import {useRef} from 'react';
 import TourDialog from '@site/src/components/TourDialog';
+import Quickstart from '@site/src/components/Quickstart';
 import styles from './index.module.css';
+
+// Feature releases have their own page; patch releases share one page per minor version.
+const [major, minor, patch] = latest.version.split('.');
+const releaseNotes = patch === '0'
+  ? `/docs/release-notes/${latest.version}`
+  : `/docs/release-notes/${major}.${minor}-patch-releases`;
 
 const entryPoints = [
   {
@@ -74,7 +81,7 @@ function HomepageHeader() {
     <header className={styles.hero}>
       <div className={clsx('container', styles.heroInner)}>
         <div className={styles.copy}>
-          <Link className={styles.releasePill} to="/docs/release-notes/4.2-patch-releases">
+          <Link className={styles.releasePill} to={releaseNotes}>
             <span className={styles.releaseDot} aria-hidden="true" />
             Nauthilus {latest.version} <span>Release notes →</span>
           </Link>
@@ -82,12 +89,13 @@ function HomepageHeader() {
             One policy engine.<br/><span className={styles.accent}>Every login.</span>
           </Heading>
           <p className={styles.heroLead}>
-            Centralize authentication and authorization across mail servers, web apps and APIs.
-            Nauthilus checks identity, network reputation and login history to decide who gets access.
+            When mail servers, web apps and APIs each check logins on their own, brute-force protection,
+            MFA and access rules drift apart from service to service. Nauthilus makes that decision in one place,
+            from identity, network reputation and login history.
           </p>
           <div className={styles.buttons}>
-            <Link className={clsx('button button--lg', styles.primaryButton)} to="/docs/about/getting-started">
-              Get started <span aria-hidden="true">→</span>
+            <Link className={clsx('button button--lg', styles.primaryButton)} to="#quickstart">
+              Try it in 2 minutes <span aria-hidden="true">→</span>
             </Link>
             <button type="button" ref={trigger} aria-haspopup="dialog" onClick={watch}
               className={clsx('button button--lg', styles.ghostButton)}>
@@ -173,7 +181,7 @@ function SupportSection() {
         </div>
         <p className={styles.supportNote}>
           Nauthilus is open source under the GPLv3, written in Go. You can also{' '}
-          <Link href="https://github.com/sponsors/croessner">sponsor its development</Link> or read the <Link to="/docs/release-notes/4.0.0">4.0 release notes</Link>.
+          <Link href="https://github.com/sponsors/croessner">sponsor its development</Link> or read the <Link to={releaseNotes}>release notes of {latest.version}</Link>.
         </p>
       </div>
     </section>
@@ -208,6 +216,7 @@ export default function Home() {
         <Diver/>
         <HomepageHeader />
         <main>
+          <Quickstart />
           <DecisionSection />
           <EntryPointsSection />
           <HomepageFeatures />

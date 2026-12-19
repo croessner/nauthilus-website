@@ -1,0 +1,148 @@
+/* Quickstart directly below the hero: what Nauthilus does, and three commands to see it work. */
+
+.quickstart {
+  --qs-green: #8cc63e;
+  --qs-muted: #bfcee0;
+  --qs-line: rgba(169, 183, 204, 0.18);
+  position: relative;
+  /* Above the lead line that runs from the hero to the first chapter, so it passes behind the card. */
+  z-index: 2;
+  padding: 4.5rem 0 5rem;
+  color: #e8eef8;
+  scroll-margin-top: var(--ifm-navbar-height);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.eyebrow {
+  margin-bottom: 0.6rem;
+  color: var(--qs-green);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-bottom: 1.4rem;
+  color: #ffffff;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.accent { color: #a5dc58; }
+
+.features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  position: relative;
+  padding: 0.55rem 0 0.55rem 1.6rem;
+  border-bottom: 1px solid var(--qs-line);
+  color: var(--qs-muted);
+  line-height: 1.5;
+}
+
+.features li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 1.05rem;
+  width: 0.55rem;
+  height: 0.3rem;
+  border-left: 2px solid var(--qs-green);
+  border-bottom: 2px solid var(--qs-green);
+  transform: rotate(-45deg);
+}
+
+.license {
+  margin: 1.2rem 0 0;
+  color: var(--qs-muted);
+  font-size: 0.92rem;
+}
+
+.try {
+  min-width: 0;
+  padding: 1.6rem 1.6rem 1.2rem;
+  border: 1px solid var(--qs-line);
+  border-radius: 16px;
+  /* Opaque, so the diver's line behind the page does not cross the commands. */
+  background: #091d34;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.45rem;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.stepTitle::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--qs-green);
+  color: #0a1528;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.try :global(.theme-code-block) {
+  margin-bottom: 1.1rem;
+  font-size: 0.82rem;
+}
+
+.resultLabel {
+  margin: 0.4rem 0 0.5rem;
+  color: var(--qs-muted);
+  font-size: 0.92rem;
+}
+
+.resultLabel code {
+  font-size: 0.85em;
+}
+
+.next {
+  margin: 0;
+}
+
+.next a {
+  color: #b6ec77;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 996px) {
+  .quickstart { padding: 3.5rem 0; }
+  .inner { grid-template-columns: 1fr; gap: 2.5rem; }
+}
+
+@media screen and (max-width: 600px) {
+  .try { padding: 1.2rem 1rem 0.8rem; }
+}

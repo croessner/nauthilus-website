@@ -1,0 +1,66 @@
+---
+id: list-managed-lists
+title: "List the managed lists."
+description: "Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Lists the managed lists in the order of their names, each with its type, its description and the number of its elements; GET /api/v1/lists/{name} returns the elements. The answer comes from the copy of the managed resource store this instance holds; min_revision makes it wait for a write another instance answered."
+sidebar_label: "List the managed lists."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List the managed lists."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/lists"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Lists the managed lists in the order of their names, each with its type, its description and the number of its elements; GET /api/v1/lists/\{name\} returns the elements. The answer comes from the copy of the managed resource store this instance holds; min_revision makes it wait for a write another instance answered.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./list-managed-lists.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./list-managed-lists.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./list-managed-lists.StatusCodes.json")}
+>
+
+</StatusCodes>

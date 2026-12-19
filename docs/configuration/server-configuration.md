@@ -582,7 +582,7 @@ Every HTTP request writes one `msg="HTTP request"` access log line. Its level de
 | Any other request below `/api/v1` (authentication API, management API, hooks), whatever its status | NOTICE |
 | Any other path (IdP pages, health, metrics, hook aliases from `http_alias_location`) | INFO |
 
-Before the upcoming release, these `/api/v1` requests were logged at INFO. With `observability.log.level: notice`
+Before 4.3.0, these `/api/v1` requests were logged at INFO. With `observability.log.level: notice`
 the API calls stay in the log while the other access lines are dropped. `notice_ignore_fields` now also applies to the
 `/api/v1` access lines.
 

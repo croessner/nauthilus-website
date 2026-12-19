@@ -1,0 +1,1 @@
+{"schema":{"type":"object","required":["revision"],"properties":{"revision":{"type":"integer","format":"int64","description":"The store revision of the delete; 0 for a dry run. Pass it as min_revision to another instance."},"dry_run":{"type":"boolean"}},"title":"OIDCClientDeleted"},"schemaType":"response"}

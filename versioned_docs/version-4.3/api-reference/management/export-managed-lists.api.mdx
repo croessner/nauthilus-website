@@ -1,0 +1,66 @@
+---
+id: export-managed-lists
+title: "Export the managed lists as a document."
+description: "Needs nauthilus:config_write or nauthilus:admin, like the other exports. The body is the document and nothing else: the lists in the order of their names under 'lists', so that it can be stored, compared or imported again. Deleted lists are no part of it. Every export writes an audit line that names the caller. min_revision makes it wait for a write another instance answered."
+sidebar_label: "Export the managed lists as a document."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Export the managed lists as a document."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/lists-export"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin, like the other exports. The body is the document and nothing else: the lists in the order of their names under "lists", so that it can be stored, compared or imported again. Deleted lists are no part of it. Every export writes an audit line that names the caller. min_revision makes it wait for a write another instance answered.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./export-managed-lists.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./export-managed-lists.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./export-managed-lists.StatusCodes.json")}
+>
+
+</StatusCodes>

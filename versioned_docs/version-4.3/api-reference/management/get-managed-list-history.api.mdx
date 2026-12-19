@@ -1,0 +1,66 @@
+---
+id: get-managed-list-history
+title: "List the versions the store keeps of a managed list."
+description: "Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Every write of a list stores a version in the same transaction: the store keeps the newest 20. A deleted list keeps its history until its name is free again. The history is read from the store, so the instance needs to reach it."
+sidebar_label: "List the versions the store keeps of a managed list."
+hide_title: true
+hide_table_of_contents: true
+api: eJztWm1z27gR/isYTj/YrSQnPjttlE5vfHm5cye5eJzk8iF1PRAJWYhJggVAyzqP/nufXYAUZUpOMr2Z5oM+eCyBi8W+PrsQ9y7x8sol40/JG1nKK5W91s675GKQmEpZ6bUpT7NknFwp3yH4BX/GLpJBkimXWl0RHah+VSpzopS1n+m8duPUlFN9dWmVzAb95bnVXg2EsZ1HMit0ORIvb5RdCCYQZiqkyHGioEOVwzc8dThR6FL4mRJOFkp4K0snU5JkHFaJWlwrVTn+Xqq5ApPDRyNxIjKVK6+ywDfQaO/ELCgm6tLrnFdK4q2dmFqlhLySJN17cGso8YjUw3NTrI4dCGf4my6dl2VKp5NpvCHqdAbWI1jPqbSGjgvY/y6ZyPQ6ncmyVPlP0ukUixfLwfq6klZZfgAPVdJCOA9b8H6SFD7gf4NEkz8q6Wf4bNV/am0V/OhtrXBsOlOFTMZ3iV9UtMd5q8srUBby9rUqr7Br/OSITvBgT5z+/UkOf7/Y+3F8+SN9ejR8erH/5z/1AuAkGJRkGJPXzFzZYSqdEjA3WA3IKGV/HU4tM5HpKzL5Z6NLuGayEA5S5QreyECSkvMHQnpRGJzx5AgUXjmyo9c+Jz06IforRPhN5rVKlveFJPexWxFZ5CMSeZSQRXFAZUqnHNnm8NEj+tffG6PPdfcjjPOMwmuqrWPfIsi9Kj2xkFWV65ST6eCzIz53fR+YyWeV+jVvfWqc2ZxIeVlZykyvg5DB6fcduexsWT2U1sp+znY16muBBCzcJinXmbwtWyYhX4vgCbbNWMzJ6dqLuXQhPwAHcO98hpwhx/NnjbRoQWfA6411aW/YF5Jv7ShOZfqWQkGYRZRGOEQVDMHB0bWnVTeadnLMsGnbE/u2bYlX6mv49AoZOEimxhbSh6UnRxutGgCo4dJES5T9WUQWz5hg8lxQntOXDtGIPMmCbsjVVoJMejVkKlADAY3dRN6XL5V5rizOQ0rNrQHUdo6GAwJsyjqDkDlSkiV2DF3LruE2HKbKuiB7p0A7r9gJVS5TxXIQ8lJoFZWxHPDQnpRPLpbN46zDdGJMrmT5UODCyECHLAjcxsN6ehPahqD4cjifrMUvWUI21uKa5CJ+d0MLpxbI9wdydAsKAShcXRAGWjVVVqFaPBMNZ0FxzUZk6BSE6K0fBGvOhmUU/J/B/Es4Gk7Y7u6w4LBSKj839po+ZqZA1WS7rFvgIwUeKdWYTqC6bVKdsWCqbxUjQkmVJaot5trPTM0Asar0ASoESTkSUSaYuUDBxGG3SJF8gX4kiihmAD1xeiZklqEAOBWK0fPTF+ctzUBELVo2zcFWXUmbUd5SORv1qs2DNfbw+Ano28j5GqhuiAeC+whDvQWJ25RF6qRGVHuQVW4Uw/iSwpi+3V62tg7ZUVAzFERjO7iW0eHxcSiwraqRq0AzYmFDROyA4JcNQ9uQpdgHg4lcThROX2vjQtDSkc8gsFBF5RcR3J34dBEAX0bi5kgipwaRvouyBkpyvzWtHUrBhvLU1L/lcmMwv2sQYMvz3wKcbN3f9L1LJjja1iBQBFMVzXSGYuTFDA2Ain3jxGTcNMIE56+ei6dHx38VgItJTnah7oc0EV7leYhliipQI+ZQRycyGzbM93D8/qABqiF7eJhpJ8EqY2PS0hDnD6cGHRRtOMIGXlW3RL6iatph0DwFTVOzhoV2qDGIM6JsV4kn9zS84/EhdujyRuY6iIG1w8Mulzaj8eBveMD5OaxLeSN1TvKKveNHP+wjFKeIqg2Pm7Ao5IKigf4Fu96oaNwQDjN04twO3yXnytvFkBlubLeaSt7rDt+hlJShVZ9LwMpETUMZrwBFlCZ+5eFnaDRKH6ITGgzCpzWLkuF4dZP1RhyIWzrFGBV/+XLHeK949SMrSMBQe4ujuGQWqphQ0WEcQECenJ3eL2l8TpMIqJ9e+npDfdtWFe7X1G7PTc2LqG05Xl39oqzjv1PI/yO2PpyCG9rbKMsWf3oEzsZtylpjvw5op1rl3FEA2SbWXFMU2jpX4fZIJ6wgjR+wq0sFyKMbKpXMRtkYLQ/2012789FJq0jP4OH5Jv22qs6AZeal+srekElDf50iUksfwYh7oCb/6FZ6FWoeXY8vpf/KPrXfCahwk9cZjtLQz3Z6e2RRlCEFak5wH3SUWHwXX0PysxBBLTw/7sPzSU0dhI85RkAMiKNrJuFKBLE/7PbG0dZ3X1je4KOVJi+J5DzeRlt9fujrcx6rAVWUlWp0e0b1RId07doIZATGLbpS362CR7t6uqunu3q6q6e7evo91tOnO3jewfMOnnfwvIPn7w+ejzddD3bwvIPnHTzv4HkHz/9feMZyofzMxFGaZBBGM8bJgaz0wc3jAwbMgzvy4fJg1o7XOGVvmvmO2sKUyd0E8fjB5sv+8E0Tu5Czys2CXvMIohYfzl+Tt2+k1QRg7LXIJpSMqaxzssnM+8qNDw7aNBipW1lUCLPUFP0cmjiT1wDC5pAmwjZKwm/I8pxsRKMWzejLO8KRIFJlgDaLOPvSeo5kSuLMCr8O5uf3ZXmhsvjD1xlzaX2EICYnytw9i+kQahTLxGd1aTh6ohxx1ma7IIFgED+8agLrnx/f98QLQqH0OFPbVInAHDa5RqiFl1sr5GHaS0VJSy8/4092EKw/IfSNVvppxSDqLtd+Dw1NQV1CTuRLyrHeGkfs8bvFjhAjPuWSl5EFlqJ3X1SS36EqfvfXMTbrgSxV6TWDU3jdSMMadUWTAFFReh9JH77taLff/ARqrP6dX9wzRk66hqYBkUVTNPkQep9Ls2g19QNT+gnY9yz9R8ZB1wFvT188X5OveV9qDSXVVBY6Xwjprl2UzBEORrnH3Zm5zg+/TBrGNtZ+6FZlVhldxi4Lj5Cxb9GpoM6KzKR1fKe8Ytrk52WYbgPXiYVY6N5sfOPM8sPTXL8Jv+jN6kYWoV0iHqlMZ2F3l9sU1LP42n2NazvKsaeQIwGG+ZVwo2UovIzOJUy1KNOZNaWpaYhssh9GJt68OmHOH9WEfv1vLNjyoOcdf28YVGxNwFUnBkywaxBg23Bj0HltAzem4WPoYnMjQ192TydGBXI6Tnc8m9VMRK3lS9CjKSPx0WiDF9AUp3mNcETTD87tcuASuN+bw+SUSlNV+TCNwYfHfQOyW9i1riBHr6OZmTmuDQS60XWINvdwaDYGiPoFTvclawXPDM96eea8wTVhe6jJupwaTuFYm1cV6s0KoJALq1k7EN087uXvcxqBkKnvOouuBBWNTzFeFohwXSKyZUpI88v792fEGEpNnIJjXiyAklR0atT4AiBogIa55nuVVTxKYWn6tLinzkic1RMUBnGanfFxJjV5zCQzBwK2hsf1oMnoMEXJc0OrzWnUYfSvMlQ754HSq0GlhCYduqNgnaGaOGTTG/Eb3bfU3eoesZsK/sap4FhnPG5HB1UO3uSmOvRqoW38hKuZplilCOXWEf/HcVi06R7RZM3gW6K+a7vGJS2j/7c0c3yx6gm5w2zu68l4il5IPeDSvfN4QdgXm6dpt2jR3HPKBfejNFY2TvDxWkGeEH9LmgIMV2cWKjw6YRjqbOq9tKSmsu2xf35JtZfipztIGHuiSZyuvtssDhtLp1QrPsSmZrlsZWz6nIRGs7+0/wyt0NzYrLO/ikuk53L5X84Nn0k=
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List the versions the store keeps of a managed list."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/lists/{name}/history"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Every write of a list stores a version in the same transaction: the store keeps the newest 20. A deleted list keeps its history until its name is free again. The history is read from the store, so the instance needs to reach it.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-managed-list-history.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-managed-list-history.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-managed-list-history.StatusCodes.json")}
+>
+
+</StatusCodes>

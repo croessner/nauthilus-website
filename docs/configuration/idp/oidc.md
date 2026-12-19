@@ -152,6 +152,19 @@ form field. A delegated response contains `active`, `iss`, `aud`, `exp`, `scope`
 Opaque `client_credentials` service tokens persist their expiry and expose it as `exp`. Redis TTL and revocation remain
 authoritative for opaque-token validity.
 
+### Introspection Notices and Metric
+
+Every `/oidc/introspect` request ends in one notice with `idp_flow=introspect`, the calling client in `oidc_cid` and the
+outcome in `introspection_outcome`. For a refused caller the notice names the client identifier it presented in
+`client_id` or Basic authentication, so that a misconfigured resource server can be found; a refused `private_key_jwt`
+caller without `client_id` shows as `N/A`. The notice never carries the token or its claims.
+
+The counter `idp_token_introspections_total{client_id, outcome}` counts the same outcomes: `active`, `missing_token`,
+`invalid_token`, `not_access_token`, `not_permitted`, `unavailable` and `invalid_client`. Like
+`idp_tokens_issued_total`, all managed clients share the client label `managed`, and a caller that fails to
+authenticate is counted as `N/A`. A Prometheus setup that keeps only selected metric families must add it to its keep
+list.
+
 ### Resource Servers and Resource Indicators
 
 A protected resource such as a mail server authenticates to `/oidc/introspect` as its own confidential static client and

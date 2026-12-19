@@ -1,0 +1,64 @@
+---
+id: put-reputation-override
+title: "Create or replace one audited operator override."
+description: "Optional native reputation management endpoint. Requires a backchannel access token with nauthilus:admin, even when additional hook scopes are configured. Subjects are accepted only in the JSON body; enumeration and query parameters are prohibited. Actor identity is host-derived and cannot be supplied in the body. Reads use primary Redis and conservative active/previous key merging. Override changes target one named slot; they do not erase other slots or learned evidence. The latest per-slot operator receipt is retained for 90 days; this is not a complete audit history."
+sidebar_label: "Create or replace one audited operator override."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "put api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Create or replace one audited operator override."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"put"}
+  path={"/api/v1/custom/reputation/override"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Optional native reputation management endpoint. Requires a backchannel access token with nauthilus:admin, even when additional hook scopes are configured. Subjects are accepted only in the JSON body; enumeration and query parameters are prohibited. Actor identity is host-derived and cannot be supplied in the body. Reads use primary Redis and conservative active/previous key merging. Override changes target one named slot; they do not erase other slots or learned evidence. The latest per-slot operator receipt is retained for 90 days; this is not a complete audit history.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./put-reputation-override.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./put-reputation-override.StatusCodes.json")}
+>
+
+</StatusCodes>

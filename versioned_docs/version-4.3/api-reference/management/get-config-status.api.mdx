@@ -1,0 +1,56 @@
+---
+id: get-config-status
+title: "Read the active configuration generation, the result of the last reload, and the state of the managed resource store."
+description: "Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. The generation counts the published configurations of this process and starts again after a restart. The reasons of the last reload (errors) are returned only to a caller that holds nauthilus:config_write or nauthilus:admin, because they are error text of the document, of plugins, and of components. The same holds for the reasons of the managed resource store (last_error and skipped). The answer carries no configuration content and no content of a managed resource."
+sidebar_label: "Read the active configuration generation, the result of the last reload, and the state of the managed resource store."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Read the active configuration generation, the result of the last reload, and the state of the managed resource store."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/config/status"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. The generation counts the published configurations of this process and starts again after a restart. The reasons of the last reload (errors) are returned only to a caller that holds nauthilus:config_write or nauthilus:admin, because they are error text of the document, of plugins, and of components. The same holds for the reasons of the managed resource store (last_error and skipped). The answer carries no configuration content and no content of a managed resource.
+
+<ParamsDetails>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-config-status.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-config-status.StatusCodes.json")}
+>
+
+</StatusCodes>

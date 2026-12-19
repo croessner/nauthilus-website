@@ -1,0 +1,288 @@
+---
+title: Getting started
+description: Run the Nauthilus quickstart, then turn it into a configuration for your own directory
+keywords: [Quickstart, Setup, Configuration, Authentication, LDAP]
+sidebar_position: 3
+---
+
+import CodeBlock from '@theme/CodeBlock';
+import {downloadCommand, startCommand, loginCommand} from '@site/src/components/Quickstart/commands';
+
+# Getting Started with Nauthilus
+
+This page takes you from a running demo to a configuration for your own directory. You need Docker with the Compose
+plugin.
+
+## Run the Quickstart
+
+The quickstart starts Nauthilus, Valkey and an OpenLDAP server that holds one demo user:
+
+<CodeBlock language="bash">{`${downloadCommand}\n${startCommand}`}</CodeBlock>
+
+Ask Nauthilus to check a login, the way a mail server or a web app would:
+
+<CodeBlock language="bash">{loginCommand}</CodeBlock>
+
+Expected result:
+
+- `HTTP/1.1 200 OK` and `Auth-Status: OK`
+- a JSON body with `"ok":true` and Alice's LDAP attributes
+
+With a wrong password, Nauthilus answers `HTTP/1.1 403 Forbidden` and `Auth-Status: Invalid login or password`.
+`./smoke-test.sh` runs both checks, and `docker compose down` stops the demo.
+
+## What the Quickstart Configures
+
+`nauthilus.yml` in the quickstart directory is a complete, working configuration:
+
+```yaml title="nauthilus.yml"
+runtime:
+  instance_name: "quickstart"
+  servers:
+    http:
+      address: "0.0.0.0:9080"
+
+observability:
+  log:
+    level: "info"
+
+storage:
+  redis:
+    primary:
+      address: "valkey:6379"
+    password_nonce: "quickstart-password-nonce-replace-me"
+    encryption_secret: "quickstart-encryption-replace-me"
+
+auth:
+  # A small demo limit. Production setups raise it together with the LDAP pool sizes.
+  pipeline:
+    max_concurrent_requests: 50
+
+  backchannel:
+    basic_auth:
+      enabled: true
+      users:
+        - username: "quickstart"
+          password: "quickstart-secret"
+          scopes:
+            - "nauthilus:authenticate"
+
+  backends:
+    order:
+      - "cache"
+      - "ldap"
+    ldap:
+      default:
+        server_uri:
+          - "ldap://openldap:389"
+        bind_dn: "cn=admin,dc=example,dc=org"
+        bind_pw: "quickstart-admin"
+        lookup_pool_size: 4
+        lookup_idle_pool_size: 1
+        auth_pool_size: 4
+        auth_idle_pool_size: 1
+      search:
+        - protocol:
+            - "imap"
+            - "pop3"
+            - "smtp"
+            - "http"
+          cache_name: "quickstart"
+          base_dn: "ou=people,dc=example,dc=org"
+          filter:
+            user: "(|(uid=%L{user})(mail=%L{user}))"
+            list_accounts: "(uid=*)"
+          mapping:
+            account_field: "uid"
+            display_name_field: "cn"
+            unique_user_id_field: "uid"
+          attribute:
+            - "uid"
+            - "cn"
+            - "mail"
+```
+
+- `runtime.servers.http` is the listener that services call.
+- `storage.redis` points to Valkey. `password_nonce` and `encryption_secret` protect what Nauthilus stores there.
+- `auth.backchannel.basic_auth` is the credential that services use to call the API. The scope
+  `nauthilus:authenticate` allows login checks and nothing else.
+- `auth.backends.order` asks the cache first and LDAP second.
+- `auth.backends.ldap.default` is the connection to the directory, with separate pools for lookups and for password
+  binds.
+- `auth.backends.ldap.search` says how to find a user for each protocol. A protocol that no search lists gets a
+  temporary failure, so list every protocol your services send.
+
+## Use Your Own Directory
+
+To point the configuration at your own LDAP server or Active Directory:
+
+1. Set `server_uri`, `bind_dn` and `bind_pw` to a service account that may search your users.
+2. Set `base_dn` and the `user` filter so that the filter finds exactly one entry per login. `%L{user}` is the login
+   name in lower case. See [LDAP backends](/docs/configuration/database-backends) for the other macros and for TLS.
+3. Map `account_field` to the attribute that holds the account name, and list the attributes your services need.
+4. Replace every secret: `password_nonce`, `encryption_secret`, the backchannel password and the bind password.
+5. Raise the pool sizes for production load. Nauthilus logs a warning at start-up when they are small compared to the
+   number of concurrent requests.
+
+Then check the file before you restart Nauthilus:
+
+```bash
+nauthilus --config /etc/nauthilus/nauthilus.yml --config-check
+```
+
+## How the Configuration Is Organized
+
+The configuration has five root sections:
+
+- `runtime`: inbound HTTP and gRPC servers, shared timeouts, outbound clients, process settings
+- `observability`: logs, profiling, tracing, metrics
+- `storage`: Redis
+- `auth`: request headers, backchannel auth, authentication pipeline, backends, controls, services
+- `identity`: frontend, MFA, OIDC, SAML, remember-me/session behavior
+
+Within `auth`, each part has one job:
+
+- `auth.backends.*` decides how credentials are verified.
+- `auth.controls.*` applies policy before or around verification.
+- `auth.services.*` runs supporting background services such as backend health checks.
+- `identity.*` configures the browser-facing identity provider.
+
+Configurations from Nauthilus 2 and older use other root names such as `server`, `ldap`, `lua` or `idp`. Nauthilus
+refuses them. The [config v2 migration guide](../guides/config-v2-migration.md) shows how to rewrite them.
+
+## Command-Line Flags
+
+- `--config <path>`: use a specific configuration file
+- `--config-format <yaml|json|toml|...>`: set the input format
+- `--config-check`: validate configuration and exit
+- `-d`: print canonical defaults (`postconf`/`doveconf` style)
+- `-n`: print only values that differ from defaults
+- `-P`: print sensitive values in dump output; without `-P`, sensitive values are redacted
+- `--version`: print version and exit
+
+Examples:
+
+```bash
+nauthilus --config /etc/nauthilus/nauthilus.yml --config-check
+nauthilus -d
+nauthilus -n --config /etc/nauthilus/nauthilus.yml
+nauthilus -n -P --config /etc/nauthilus/nauthilus.yml
+```
+
+Error messages name the same paths you see in the YAML file, for example `storage.redis.primary.address` or
+`auth.backends.ldap.default.lookup_pool_size`.
+
+## Redis Topologies
+
+Nauthilus needs Redis or Valkey for caches, brute-force counters, sessions and tokens. It supports these topologies:
+
+- standalone / primary: `storage.redis.primary`
+- replicas: `storage.redis.replica`
+- sentinels: `storage.redis.sentinels`
+- cluster: `storage.redis.cluster`
+
+Examples:
+
+```yaml
+storage:
+  redis:
+    primary:
+      address: "redis:6379"
+```
+
+```yaml
+storage:
+  redis:
+    primary:
+      address: "redis-primary:6379"
+    replica:
+      addresses:
+        - "redis-replica-1:6379"
+        - "redis-replica-2:6379"
+```
+
+```yaml
+storage:
+  redis:
+    sentinels:
+      master: "mymaster"
+      addresses:
+        - "sentinel-1:26379"
+        - "sentinel-2:26379"
+        - "sentinel-3:26379"
+```
+
+## Enabling Controls
+
+Controls are opt-in. A control is active only when it is listed in `auth.controls.enabled`.
+
+Example:
+
+```yaml
+auth:
+  controls:
+    enabled:
+      - tls_encryption
+      - rbl
+      - relay_domains
+      - brute_force
+```
+
+Then configure the matching blocks under `auth.controls.*`.
+
+## Backends
+
+The backend order lives in `auth.backends.order`:
+
+```yaml
+auth:
+  backends:
+    order:
+      - cache
+      - ldap
+      - lua
+      - ldap(pool1)
+      - lua(reporting)
+```
+
+- `cache` should stay first.
+- `ldap(pool1)` refers to `auth.backends.ldap.pools.pool1`.
+- `lua(reporting)` refers to `auth.backends.lua.backend.named_backends.reporting`.
+
+## Identity Provider
+
+The browser-facing identity provider is configured below `identity`:
+
+```yaml
+identity:
+  session:
+    remember_me_ttl: 720h
+  frontend:
+    enabled: true
+    links:
+      privacy_policy_url: "https://example.com/privacy"
+      terms_of_service_url: "https://example.com/tos"
+  mfa:
+    webauthn:
+      rp_display_name: "Nauthilus"
+      rp_id: "idp.example.com"
+      rp_origins:
+        - "https://idp.example.com"
+  oidc:
+    enabled: true
+    issuer: "https://idp.example.com"
+  saml:
+    enabled: true
+    entity_id: "https://idp.example.com/saml"
+```
+
+## Next Steps
+
+- [Docker installation](../installation/docker.md) for a production deployment
+- [Tutorial: Mail Infrastructure](../guides/tutorial-mail-infrastructure.md) to connect Postfix and Dovecot
+- [Authentication policy](/docs/configuration/auth-policy) to write your own rules
+- [Database Backends](/docs/configuration/database-backends)
+- [Identity](/docs/configuration/idp) for OIDC, SAML and MFA
+- [Full Configuration Example](/docs/configuration/full-example)
+- [Configuration Overview](../configuration/index.md)
+- [Hands-on Tutorials](../guides/tutorials.md)

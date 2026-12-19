@@ -1,0 +1,31 @@
+---
+id: managedstorestatus
+title: "ManagedStoreStatus"
+description: "State of the answering process's copy of the managed resource store. Absent when managed resources are off, which is the case without storage.etcd.endpoints. The process answers from this copy; while the store does not answer, the copy stays as it was and age_seconds rises."
+sidebar_label: "ManagedStoreStatus"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"synchronized":true,"connected":true,"applied_revision":0,"last_contact":"2024-07-29T15:51:28.071Z","age_seconds":0,"records":0,"skipped_records":0,"full_reads":0,"divergences":0,"failures":0,"last_error":"string","skipped":[{"location":"string","reason":"string","revision":0}]}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"ManagedStoreStatus"}
+>
+</Heading>
+
+
+
+State of the answering process's copy of the managed resource store. Absent when managed resources are off, which is the case without storage.etcd.endpoints. The process answers from this copy; while the store does not answer, the copy stays as it was and age_seconds rises.
+
+<Schema
+  {...require("./managedstorestatus.Schema.json")}
+>
+
+</Schema>

@@ -1,0 +1,31 @@
+---
+id: oidcclientclaimmappings
+title: "OIDCClientClaimMappings"
+description: "The claims the client adds to a token. Absent takes the mappings of identity.oidc.managed_clients; an empty list adds none. Every mapping names exactly one of attribute and from."
+sidebar_label: "OIDCClientClaimMappings"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"mappings":[{"claim":"string","attribute":"string","from":"groups","type":"string"}]}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"OIDCClientClaimMappings"}
+>
+</Heading>
+
+
+
+The claims the client adds to a token. Absent takes the mappings of identity.oidc.managed_clients; an empty list adds none. Every mapping names exactly one of attribute and from.
+
+<Schema
+  {...require("./oidcclientclaimmappings.Schema.json")}
+>
+
+</Schema>

@@ -1,0 +1,31 @@
+---
+id: configreport
+title: "ConfigReport"
+description: "Result of one reload or validation. In the configuration status it is the most recent reload of the process and is absent until the process has reloaded once."
+sidebar_label: "ConfigReport"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"outcome":"applied","generation":0,"started_at":"2024-07-29T15:51:28.071Z","duration_seconds":0,"restart_classes":["string"],"errors":["string"]}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"ConfigReport"}
+>
+</Heading>
+
+
+
+Result of one reload or validation. In the configuration status it is the most recent reload of the process and is absent until the process has reloaded once.
+
+<Schema
+  {...require("./configreport.Schema.json")}
+>
+
+</Schema>

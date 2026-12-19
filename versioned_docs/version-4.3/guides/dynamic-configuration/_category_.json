@@ -1,0 +1,8 @@
+{
+  "label": "Dynamic Configuration",
+  "position": 33,
+  "link": {
+    "type": "generated-index",
+    "description": "Managed resources in etcd, written through the management API at run time, and secret references to files, environment variables, Vault and OpenBao."
+  }
+}

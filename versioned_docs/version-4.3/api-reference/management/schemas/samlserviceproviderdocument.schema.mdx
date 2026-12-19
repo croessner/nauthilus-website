@@ -1,0 +1,31 @@
+---
+id: samlserviceproviderdocument
+title: "SAMLServiceProviderDocument"
+description: ""
+sidebar_label: "SAMLServiceProviderDocument"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"identity":{"saml":{"service_providers":[{"entity_id":"string","name":"string","acs_url":"string","slo_url":"string","slo_back_channel_url":"string","logout_redirect_uri":"string","cert":"string","authn_requests_signed":true,"logout_requests_signed":true,"logout_responses_signed":true,"allowed_attributes":["string"],"require_mfa":["string"],"supported_mfa":["string"],"required_mfa_level":0}]}}}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"SAMLServiceProviderDocument"}
+>
+</Heading>
+
+
+
+
+
+<Schema
+  {...require("./samlserviceproviderdocument.Schema.json")}
+>
+
+</Schema>

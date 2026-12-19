@@ -1,0 +1,64 @@
+---
+id: read-operations-log-events
+title: "Read the stored log lines of the deployment in a window, newest first and paginated."
+description: "Requires nauthilus:operations_read. Filters are accepted only in the JSON body; query parameters are refused. HTTP 200 means the call was processed; `source` states the completeness of the log source and `page` the page size the source allowed. Every event carries its timestamp, instance, stream labels, and every field of the log line complete; only authentication secrets (passwords, tokens, keys, cookies, authorization values) are replaced by `<redacted>` and named in `redacted_fields`. Nothing is changed."
+sidebar_label: "Read the stored log lines of the deployment in a window, newest first and paginated."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Read the stored log lines of the deployment in a window, newest first and paginated."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/support/operations/log-events"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Requires nauthilus:operations_read. Filters are accepted only in the JSON body; query parameters are refused. HTTP 200 means the call was processed; `source` states the completeness of the log source and `page` the page size the source allowed. Every event carries its timestamp, instance, stream labels, and every field of the log line complete; only authentication secrets (passwords, tokens, keys, cookies, authorization values) are replaced by `<redacted>` and named in `redacted_fields`. Nothing is changed.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./read-operations-log-events.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./read-operations-log-events.StatusCodes.json")}
+>
+
+</StatusCodes>

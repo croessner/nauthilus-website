@@ -1,0 +1,64 @@
+---
+id: read-support-response-segment
+title: "Return the next segment of a support answer that exceeded the transport size bound."
+description: "Requires a support scope of the operation that produced the answer, and the same principal. An answer above a transport bound (today the MCP limits.max_response_bytes) is returned as a segment instead of being discarded: concatenating `data` of every segment in order, following `segment.next_cursor` until it is null, yields the complete JSON answer byte for byte. Segments expire after ten minutes (`SEGMENT_UNKNOWN`; repeat the original call). Nothing is changed."
+sidebar_label: "Return the next segment of a support answer that exceeded the transport size bound."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Return the next segment of a support answer that exceeded the transport size bound."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/support/responses/segment"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Requires a support scope of the operation that produced the answer, and the same principal. An answer above a transport bound (today the MCP limits.max_response_bytes) is returned as a segment instead of being discarded: concatenating `data` of every segment in order, following `segment.next_cursor` until it is null, yields the complete JSON answer byte for byte. Segments expire after ten minutes (`SEGMENT_UNKNOWN`; repeat the original call). Nothing is changed.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./read-support-response-segment.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./read-support-response-segment.StatusCodes.json")}
+>
+
+</StatusCodes>

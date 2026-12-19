@@ -10,7 +10,7 @@ See how Nauthilus is integrated into a larger IT ecosystem.
 
 ## What is Nauthilus?
 
-Nauthilus is a universal authentication and authorization platform written in Go. It serves as a central hub for handling various authentication requests from different services such as mail servers (SMTP, IMAP, POP3), web applications via the native Identity Provider (OIDC/SAML2), and custom applications through its flexible API.
+Nauthilus is an open source policy engine for authentication and authorization, written in Go. It serves as a central hub for handling various authentication requests from different services such as mail servers (SMTP, IMAP, POP3), web applications via the native Identity Provider (OIDC/SAML2), and custom applications through its flexible API.
 
 ## Components
 
@@ -98,4 +98,4 @@ Built-in MySQL/MariaDB, PostgreSQL, and SQLite support is available by using the
 
 ## Getting Started
 
-Ready to deploy Nauthilus? Check out our [Getting Started](./getting-started.md) guide for deployment options, configuration examples, and integration instructions.
+Ready to deploy Nauthilus? Check out our [Getting Started](./getting-started.mdx) guide for deployment options, configuration examples, and integration instructions.

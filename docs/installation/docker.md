@@ -7,9 +7,10 @@ sidebar_position: 1
 
 # Docker Installation
 
-Docker remains the recommended way to deploy Nauthilus.
+Docker is the recommended way to deploy Nauthilus. To try Nauthilus before you deploy it, run the
+[quickstart](../about/getting-started.mdx#run-the-quickstart): it brings a demo directory and checks a first login.
 
-## Quick Start
+## Compose Stack
 
 Create a `docker-compose.yml`:
 
@@ -77,7 +78,7 @@ docker compose up -d
 
 ## Mounting Configuration
 
-The recommended pattern is still to mount a file:
+The recommended pattern is to mount a file:
 
 ```yaml
 volumes:

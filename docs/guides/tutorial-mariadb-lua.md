@@ -59,11 +59,11 @@ docker compose exec mariadb mariadb \
 Authenticate through Nauthilus:
 
 ```bash
-docker compose exec nauthilus curl -i -sS \
+curl -i -sS \
   -u workshop-backchannel:workshop-backchannel-secret \
-  http://127.0.0.1:8080/api/v1/auth/json \
+  http://127.0.0.1:28080/api/v1/auth/json \
   -H 'Content-Type: application/json' \
-  -d '{"username":"alice","password":"mailsecret","protocol":"http","service":"workshop"}'
+  -d '{"username":"alice","password":"mailsecret","protocol":"http"}'
 ```
 
 Expected result:

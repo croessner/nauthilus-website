@@ -36,14 +36,14 @@ Create the files shown below in one directory, then start the services:
 docker compose up -d
 ```
 
-When the services are healthy, run the direct authentication check:
+When the services are healthy, run the direct authentication check from your host:
 
 ```bash
-docker compose exec nauthilus curl -i -sS \
+curl -i -sS \
   -u workshop-backchannel:workshop-backchannel-secret \
-  http://127.0.0.1:8080/api/v1/auth/json \
+  http://127.0.0.1:18080/api/v1/auth/json \
   -H 'Content-Type: application/json' \
-  -d '{"username":"alice@workshop.local","password":"workshopSecret1!","protocol":"http","service":"workshop"}'
+  -d '{"username":"alice@workshop.local","password":"workshopSecret1!","protocol":"http"}'
 ```
 
 Expected result:
@@ -55,11 +55,11 @@ Expected result:
 Try the failing path as well:
 
 ```bash
-docker compose exec nauthilus curl -i -sS \
+curl -i -sS \
   -u workshop-backchannel:workshop-backchannel-secret \
-  http://127.0.0.1:8080/api/v1/auth/json \
+  http://127.0.0.1:18080/api/v1/auth/json \
   -H 'Content-Type: application/json' \
-  -d '{"username":"alice@workshop.local","password":"definitely-wrong","protocol":"http","service":"workshop"}'
+  -d '{"username":"alice@workshop.local","password":"definitely-wrong","protocol":"http"}'
 ```
 
 Expected result:
@@ -108,7 +108,7 @@ services:
       - ./openldap/bootstrap:/docker-entrypoint-initdb.d:ro
 
   nauthilus:
-    image: ghcr.io/croessner/nauthilus:v3.0.0
+    image: ghcr.io/croessner/nauthilus:latest
     depends_on:
       valkey:
         condition: service_healthy

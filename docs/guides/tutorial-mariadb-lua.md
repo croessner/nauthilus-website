@@ -72,6 +72,19 @@ Expected result:
 - `Auth-Status: OK`
 - a JSON response that includes the account attributes returned by Lua
 
+Log in with the account address or with a wrong password as well:
+
+```bash
+curl -i -sS \
+  -u workshop-backchannel:workshop-backchannel-secret \
+  http://127.0.0.1:28080/api/v1/auth/json \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"bob@example.test","password":"mailsecret","protocol":"http"}'
+```
+
+This returns HTTP `200` for Bob. With a wrong password, Nauthilus answers HTTP `403` and
+`Auth-Status: Invalid login or password`.
+
 ## Service Definition
 
 `docker-compose.yml` starts MariaDB, imports the SQL seed data, mounts the Lua backend, and starts Nauthilus after Valkey and MariaDB are healthy.
@@ -118,7 +131,7 @@ services:
       retries: 20
 
   nauthilus:
-    image: ghcr.io/croessner/nauthilus:v3.1.0
+    image: ghcr.io/croessner/nauthilus:latest
     depends_on:
       valkey:
         condition: service_healthy
@@ -171,6 +184,10 @@ storage:
     encryption_secret: "workshopEncryption02"
 
 auth:
+  # A small demo limit. Production setups raise it together with the Redis and backend pools.
+  pipeline:
+    max_concurrent_requests: 50
+
   backchannel:
     basic_auth:
       enabled: true
@@ -226,7 +243,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 INSERT INTO accounts (username, account, password, display_name, mail)
 VALUES
   ('alice', 'alice@example.test', '$1$workshop$pbLzRf8vxEstvCvPOp2Ns1', 'Alice Example', 'alice@example.test'),
-  ('bob', 'bob@example.test', '$1$workshop$GOSl9Q0FVHXsURHkMk0fF0', 'Bob Example', 'bob@example.test');
+  ('bob', 'bob@example.test', '$1$bobsalt$qeHaUPciVGVuLONSWefi/.', 'Bob Example', 'bob@example.test');
 ```
 
 ## Lua Backend

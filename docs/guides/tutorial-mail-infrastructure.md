@@ -49,7 +49,7 @@ The diagram shows the exact services used by this tutorial and the relevant requ
 
 ## Start the Stack
 
-This example builds `pfxhttp` locally. The helper script clones `pfxhttp`, checks out `v1.2.0`, and builds the Docker image.
+This example builds `pfxhttp` locally. The helper script clones `pfxhttp`, checks out `v2.2.1`, and builds the Docker image.
 
 ```bash
 ./setup.sh
@@ -148,7 +148,7 @@ services:
       - nauthilus
 
   nauthilus:
-    image: ghcr.io/croessner/nauthilus:v3.0.0
+    image: ghcr.io/croessner/nauthilus:latest
     depends_on:
       valkey:
         condition: service_healthy
@@ -172,10 +172,11 @@ services:
       nauthilus:
         condition: service_started
     ports:
-      - "31143:143"
+      - "31143:31143"
       - "30024:24"
     volumes:
-      - ./dovecot:/etc/dovecot:ro
+      - ./dovecot/auth.conf:/etc/dovecot/conf.d/auth.conf:ro
+      - ./dovecot/auth.lua:/etc/dovecot/auth.lua:ro
     networks:
       - dovecot
       - nauthilus
@@ -316,6 +317,7 @@ auth:
           - protocol:
               - "doveadm"
               - "imap"
+              - "indexer-worker"
               - "lmtp"
               - "smtp"
               - "http"
@@ -341,13 +343,6 @@ auth:
           scopes:
             - "workshop:postfix"
 
-  policy:
-    attribute_sources:
-      lua:
-        subject:
-          - name: "backend_health_checks"
-            script_path: "/usr/app/lua-plugins.d/subject/monitoring.lua"
-
   services:
     enabled:
       - "backend_health_checks"
@@ -356,7 +351,7 @@ auth:
       targets:
         - protocol: "imap"
           host: "dovecot"
-          port: 143
+          port: 31143
           deep_check: true
 
         - protocol: "lmtp"
@@ -373,25 +368,32 @@ The `auth.request.headers` block matters because Dovecot sends authentication da
 
 ## Lua Backend
 
-The backend is intentionally small. It accepts one user and maps that user to the account name Dovecot should use.
+The backend is intentionally small. It knows one account under two login names, its user name and its mail address, and maps both to the account name Dovecot should use.
 
 ```lua title="nauthilus/lua/backend.lua"
+-- Both login names belong to the one demo account. Dovecot's LMTP delivery looks the user up by mail address.
+local LOGINS = {
+    ["testuser"] = true,
+    ["testuser@example.test"] = true,
+}
+
 function nauthilus_backend_verify_password(request)
     local backend_result = nauthilus_backend_result.new()
-    local attributes = {}
 
-    if request.username == "testuser" then
-        backend_result:user_found(true)
-        backend_result:account_field("account")
+    if not LOGINS[request.username] then
+        backend_result:user_found(false)
+        backend_result:authenticated(false)
 
-        attributes.account = "testuser"
-
-        if not request.no_auth and request.password == "testpassword" then
-            backend_result:authenticated(true)
-        end
+        return nauthilus_builtin.BACKEND_RESULT_OK, backend_result
     end
 
-    backend_result:attributes(attributes)
+    backend_result:user_found(true)
+    backend_result:account_field("account")
+    backend_result:attributes({ account = "testuser" })
+
+    if not request.no_auth and request.password == "testpassword" then
+        backend_result:authenticated(true)
+    end
 
     return nauthilus_builtin.BACKEND_RESULT_OK, backend_result
 end
@@ -401,7 +403,33 @@ function nauthilus_backend_list_accounts()
 end
 ```
 
-## Dovecot Authentication Bridge
+## Dovecot Authentication
+
+The Dovecot image runs without root and brings its own configuration, with IMAP on port 31143. The tutorial replaces
+only the image's `conf.d/auth.conf`: instead of the image's static password, Dovecot asks Nauthilus through a Lua
+passdb and userdb, and it accepts LMTP deliveries from Postfix on port 24.
+
+```text title="dovecot/auth.conf"
+# Dovecot asks Nauthilus for every login and every user lookup.
+auth_mechanisms = plain login
+
+# The demo runs without TLS. Never allow cleartext passwords on a production server.
+auth_allow_cleartext = yes
+
+passdb lua {
+  lua_file = /etc/dovecot/auth.lua
+}
+
+userdb lua {
+  lua_file = /etc/dovecot/auth.lua
+}
+
+service lmtp {
+  inet_listener lmtp {
+    port = 24
+  }
+}
+```
 
 Dovecot calls Nauthilus through the header endpoint. For `passdb`, it sends the submitted password. For `userdb`, it adds `?mode=no-auth` so Nauthilus resolves the user and account context without checking a password.
 
@@ -681,7 +709,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="${PFXHTTP_TARGET_DIR:-$SCRIPT_DIR/.cache/pfxhttp}"
 REPO_URL="${PFXHTTP_REPO_URL:-https://github.com/croessner/pfxhttp.git}"
-REF="${PFXHTTP_REF:-v1.2.0}"
+REF="${PFXHTTP_REF:-v2.2.1}"
 
 mkdir -p "$(dirname "$TARGET_DIR")"
 

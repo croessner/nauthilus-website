@@ -41,7 +41,7 @@ you intend to deploy:
 
 ```bash
 git fetch --tags
-git checkout v4.3.0
+git checkout v4.3.1
 ```
 
 For another release, replace the tag with the exact published version you intend to build.

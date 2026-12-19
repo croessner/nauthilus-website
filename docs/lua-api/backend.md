@@ -53,7 +53,8 @@ end
 
 #### Returns
 - `result_code` (number): Success or error code.
-- `accounts_table` (table): A simple list of strings containing usernames.
+- `accounts_table` (table): A simple list of strings containing usernames. An empty table means no accounts; a
+  key/value table answers the request with the error `wrong_user_data_result`.
 
 ---
 
@@ -88,7 +89,8 @@ Removes all recovery codes for a user.
 #### nauthilus_backend_get_webauthn_credentials(request)
 Retrieves all registered WebAuthn credentials for a user.
 - `request.username`: The user's account name.
-- Returns: `result_code`, `credentials_table` (list of JSON strings).
+- Returns: `result_code`, `credentials_table` (list of JSON strings). Values that are not strings are skipped; a
+  key/value table answers the request with the error `wrong_user_data_result`.
 
 #### nauthilus_backend_save_webauthn_credential(request)
 Registers a new WebAuthn credential.
@@ -126,7 +128,8 @@ The `nauthilus_backend_result` object exposes several methods to enrich the auth
 - `account_field(string)`: The primary account identifier.
 - `groups(table)`: Provide a list of group names the user belongs to (e.g., `{"groupA", "groupB"}`). These can be consumed in OIDC mappings via `from: "groups"`.
 - `group_dns(table)`: Provide a list of full group DNs (e.g., `{"cn=groupA,ou=groups,dc=example,dc=org"}`). These can be consumed via `from: "group_dns"`.
-- `attributes(table)`: A key-value table of arbitrary user attributes (e.g., mail, display name, roles).
+- `attributes(table)`: A key-value table of arbitrary user attributes (e.g., mail, display name, roles). An empty table
+  means no attributes. A list such as `{"a", "b"}` raises the Lua error `attributes must be a table of key/value pairs`.
 
 ## Example Backend Result
 

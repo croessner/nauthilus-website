@@ -13,13 +13,8 @@ Each tutorial starts with a small, working Docker Compose stack and then explain
 
 ## Version Note
 
-The examples use:
-
-```text
-ghcr.io/croessner/nauthilus:v3.0.0
-```
-
-This is intentional. The examples describe the current configuration structure and the target image tag for the v3 line.
+The tutorials start `ghcr.io/croessner/nauthilus:latest`, the current release. For a setup you want to keep, replace
+`latest` with the version you tested, for example `v4.3.2`.
 
 ## Recommended Order
 

@@ -42,6 +42,7 @@ with `curl`. It takes about two minutes:
 |---|---|
 | Turn the demo into your own setup | [Getting started](about/getting-started.mdx) |
 | Install Nauthilus for production | [Docker](installation/docker.md), [binaries](installation/using-binaries.md) or [compiling](installation/compiling.md) |
+| Connect SwitchPost and ShardPost | [Mail servers of the family](guides/switchpost-shardpost.md) |
 | Connect Postfix, Dovecot or a mail proxy | [Tutorial: mail infrastructure](guides/tutorial-mail-infrastructure.md) |
 | Write authentication rules | [Authentication policy](configuration/auth-policy.md) |
 | Sign users in to web apps | [OIDC](configuration/idp/oidc.md) |

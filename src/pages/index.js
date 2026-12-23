@@ -13,6 +13,7 @@ import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import {useRef} from 'react';
 import TourDialog from '@site/src/components/TourDialog';
 import Quickstart from '@site/src/components/Quickstart';
+import Family from '@site/src/components/Family';
 import styles from './index.module.css';
 
 // Feature releases have their own page; patch releases share one page per minor version.
@@ -29,8 +30,8 @@ const entryPoints = [
     scenario: 'Stop a login from a blocked IP.',
     example: 'An IMAP client keeps guessing passwords. ShardPost sends the client IP and protocol to Nauthilus. If your policy blocks the source, Nauthilus denies the login.',
     tags: 'IMAP · POP3 · JMAP',
-    description: 'ShardPost uses Nauthilus for authentication and identity lookups. Postfix and Nginx mail proxies can also use Nauthilus for mail authentication.',
-    to: 'https://shardpost.de/#stack',
+    description: 'ShardPost asks Nauthilus who may read mail, SwitchPost asks who may send it. Postfix, Dovecot and Nginx can use Nauthilus as well.',
+    to: '/docs/guides/switchpost-shardpost',
   },
   {
     title: 'Web SSO',
@@ -220,6 +221,7 @@ export default function Home() {
           <DecisionSection />
           <EntryPointsSection />
           <HomepageFeatures />
+          <Family />
           <SupportSection />
           <Seabed/>
         </main>

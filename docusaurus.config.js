@@ -368,6 +368,14 @@ const config = {
           },
           */
           {
+            title: 'Family',
+            items: [
+              {label: 'SwitchPost', href: 'https://switchpost.de/'},
+              {label: 'ShardPost', href: 'https://shardpost.de/'},
+              {label: 'JMapper Mail', href: 'https://jmapper.de/'},
+            ],
+          },
+          {
             title: 'More',
             items: [
               /*

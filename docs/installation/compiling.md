@@ -29,6 +29,28 @@ GOEXPERIMENT=runtimesecret go env GOEXPERIMENT
 `go version` must report `go1.27.5`. With an older local Go 1.27 release, the Go command downloads the declared
 toolchain automatically unless `GOTOOLCHAIN=local` is set.
 
+## Install with `go install`
+
+Since 4.3.3, Go can build a released version without a checkout:
+
+```bash
+GOEXPERIMENT=runtimesecret go install github.com/croessner/nauthilus/v4/server@latest
+```
+
+For a reproducible build, name the version instead of `latest`, for example `@v4.3.3`. Releases before 4.3.3 cannot be
+installed this way.
+
+- **Binary name.** Go names the binary after its directory, so it is called `server` and lands in
+  `$(go env GOPATH)/bin`, or in `GOBIN` if that is set. Rename it to `nauthilus` if you like. The load-test client
+  installs the same way from `github.com/croessner/nauthilus/v4/client`.
+- **Native Go plugins.** The server refuses to load native Go plugins with such a binary, because it lacks the build
+  identity that the plugins are checked against. Use `make build` or a release build if you need them. Lua plugins work.
+- **`GOEXPERIMENT=runtimesecret`.** With this setting, the Go runtime erases temporary copies of secrets from memory on
+  Linux (amd64 and arm64). The build also works without it, and the server then logs a warning at startup. Release
+  packages, container images, and the Makefile always set it.
+- **Files.** Only the binary is installed. The web assets in `static/` and the Lua scripts in `server/lua-plugins.d/`
+  come with the source or a release package.
+
 ## Get the Source
 
 ```bash
@@ -41,7 +63,7 @@ you intend to deploy:
 
 ```bash
 git fetch --tags
-git checkout v4.3.2
+git checkout v4.3.3
 ```
 
 For another release, replace the tag with the exact published version you intend to build.
@@ -66,7 +88,7 @@ Useful validation targets include:
 - `make test`: run the short Go test suite.
 - `make race`: run the short test suite with the race detector.
 - `make vet`: run `go vet`.
-- `make guardrails`: run the repository's full local quality gate. It requires golangci-lint 2.13.2 and checks the
+- `make guardrails`: run the repository's full local quality gate. It requires golangci-lint 2.16.0 and checks the
   exact Go toolchain contract.
 - `make clean`: remove binaries created by the Makefile.
 

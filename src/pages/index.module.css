@@ -106,16 +106,31 @@
   pointer-events: none;
   background: radial-gradient(ellipse 49% 49% at 46% 46%, #020916f5 12%, #020e1edd 46%, #02132680 68%, transparent 100%);
 }
-.art video, .network {
+.shell, .network {
   position:absolute;
   pointer-events:none;
   max-width:none;
 }
-.art video {
+.shell {
   width:110%;
   top:-5%;
   left:-5%;
+  aspect-ratio:1;
   mix-blend-mode:lighten;
+  /* Soften the media boundary even while WebKit is switching compositing layers. */
+  mask-image:radial-gradient(closest-side, black 86%, transparent 100%);
+}
+.shell img, .shell video {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.shell video {
+  opacity:0;
+}
+.shell video[data-ready=true] {
+  opacity:1;
 }
 .network {
   width:145%;
@@ -139,7 +154,7 @@
 }
 .pause:hover {color:white; border-color:white;}
 @media (prefers-reduced-motion:no-preference) {
-  .art video {
+  .shell {
     animation: emerge 1.4s ease-out;
     transform: translateY(var(--drift, 0%)) rotate(var(--tilt, 0deg));
   }

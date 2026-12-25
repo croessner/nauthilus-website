@@ -37,6 +37,7 @@ function Network() {
 
 export default function HeroArt() {
   const video = useRef(null);
+  const [ready,setReady] = useState(false);
   const [paused,setPaused] = useState(false);
   const [visible,setVisible] = useState(false);
   const [motion,setMotion] = useState(false);
@@ -52,6 +53,21 @@ export default function HeroArt() {
       observer.disconnect();
     };
   }, []);
+  // Keep the poster independent of Safari's native video surface until a frame is composited.
+  useEffect(() => {
+    const player = video.current;
+    if (!motion) {
+      setReady(false);
+      return;
+    }
+    const show = () => setReady(true);
+    if (player.requestVideoFrameCallback) {
+      const id = player.requestVideoFrameCallback(show);
+      return () => player.cancelVideoFrameCallback(id);
+    }
+    player.addEventListener('playing', show);
+    return () => player.removeEventListener('playing', show);
+  }, [motion]);
   const playing = motion && visible && !paused;
   useEffect(() => {
     const player = video.current;
@@ -65,7 +81,11 @@ export default function HeroArt() {
   return (
     <div className={styles.art} data-playing={playing}>
       <Network/>
-      <video ref={video} poster="/img/nautilus-chrome.jpg" muted loop playsInline preload="none" aria-hidden="true"/>
+      <div className={styles.shell} aria-hidden="true">
+        <img src="/img/nautilus-chrome.jpg" width="960" height="960" alt=""/>
+        <video ref={video} muted loop playsInline preload="none" data-ready={motion && ready}
+          onError={() => setReady(false)}/>
+      </div>
       {motion && <button className={styles.pause} onClick={() => setPaused(!paused)}
         aria-label={paused ? 'Play animation' : 'Pause animation'}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

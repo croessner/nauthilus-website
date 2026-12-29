@@ -119,9 +119,11 @@ instead of `active: false`, so a protected resource never treats a valid token a
 | Key under `identity.oidc.clients[]` | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `allow_backchannel_introspection` | boolean | `false` | Permit this static confidential client to inspect other clients' `nauthilus:backchannel` service access tokens. |
-| `token_introspection.resources` | list of strings | `[]` | RFC 8707 resource indicators this client owns. Clients may request them with the `resource` parameter; the issued user access token then carries the resource in `aud` and only this client may introspect it. Each resource has exactly one owner. |
+| `token_introspection.resources` | list of strings | `[]` | RFC 8707 resource indicators this client owns. Clients may request them with the `resource` parameter; the issued user access token then carries the resource in `aud` and only this client and those with the resource in `reads` may introspect it. Each resource has exactly one owner. |
 | `token_introspection.clients` | list of strings | `[]` | Static clients whose plain user access tokens (issued without a resource indicator) this client may introspect. The same list decides which static clients may request the resources above. |
-| `token_introspection.dynamic_client_profiles` | list of strings | `[]` | Dynamic client registration profiles (currently `mail-client-v1`) treated like `clients` for dynamically registered clients. |
+| `token_introspection.dynamic_client_profiles` | list of strings | `[]` | Dynamic client registration profiles (`mail-client-v1`, `open-client-v1`; each must be accepted by the registration) treated like `clients` for dynamically registered clients. |
+| `token_introspection.reads` | list of strings | `[]` | Since 4.4.0. Resources of other clients. This client may introspect their user access tokens as well, but has no say in who may request them. |
+| `token_introspection.published` | list of strings | `[]` | Since 4.4.0. Own resources that the provider metadata names in `protected_resources`. Each must be an `https` address or a bare host name and be listed in `resources`. |
 
 Configuration validation rejects the flag for public clients, dynamic clients, unsupported authentication methods,
 secret authentication without a `client_secret`, and `private_key_jwt` without `client_public_key` or
@@ -198,6 +200,28 @@ A webmail client obtains a JMAP token with `/oidc/authorize?...&resource=https%3
 mail server introspects it as `mail-introspection`. Plain `roundcube-app` tokens and tokens of `mail-client-v1` dynamic
 clients are visible to the mail server as well.
 
+**Several servers for one token (since 4.4.0).** A proxy checks a token, and the product behind it checks the token again.
+The resource still has one owner. The other client lists it in `reads` and introspects with its own credentials:
+
+```yaml
+      - name: "Proxy introspection"
+        client_id: "proxy-introspection"
+        client_secret: "${PROXY_INTROSPECTION_SECRET}"
+        token_endpoint_auth_method: "client_secret_basic"
+        grant_types: ["authorization_code"]
+        redirect_uris: []
+        scopes: ["openid"]
+        token_introspection:
+          reads: ["https://mail.example.org/jmap"]
+```
+
+A reader sees no plain tokens and gains nothing for other resources. Every entry must be a resource that another client
+of the file owns or, while managed clients are on, any valid indicator. The management API does not offer the setting.
+
+**Published resources (since 4.4.0).** With `published`, or `published: true` on a hosted resource, the provider metadata
+names the resource in `protected_resources` (RFC 9728, section 4). A program can then check that a resource and its login
+server name each other. Nothing is published by default, because the list tells everybody which services exist.
+
 **Validation.** The block requires the same confidential static client authentication as
 `allow_backchannel_introspection`. Configuration validation rejects the block for public, dynamic, or incompletely
 authenticated clients, and it rejects:
@@ -244,7 +268,7 @@ when the scopes are already covered.
 **Introspection decision.** For a caller with a `token_introspection` block, a user access token is additionally active
 when:
 
-1. its audience names a resource the caller owns; the allowlist does not apply to such tokens, so a token for another
+1. its audience names a resource the caller owns or lists in `reads`; the allowlist does not apply to such tokens, so a token for another
    resource server's resource stays inactive even when its issuer is allowlisted; or
 2. it carries no resource and its issuing client, taken from `azp` (for older tokens without `azp`, the single-string
    audience), is listed in `clients`, or is a dynamic client whose registration profile is listed in
@@ -508,6 +532,9 @@ authorization, `id_token_claims`/`access_token_claims` apply claim mappings to a
 waives the consent page for all dynamic clients. `delayed_response` enables the delayed login-failure presentation for
 all dynamic clients, and `require_mfa`, `supported_mfa`, and `required_mfa_level` set their MFA enrollment and assurance
 policy. All of these are operator-owned profile settings that apply to already registered clients on their next use.
+
+Since 4.4.0, a second profile, `open-client-v1`, serves any native mail, calendar or contacts program. See
+[Open Profile](../../guides/oidc-dynamic-client-registration.md#open-profile-for-any-program).
 
 The feature is disabled by default. A minimal policy is:
 

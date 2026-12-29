@@ -23,7 +23,7 @@ const latestProductVersion =
       return undefined;
     }
   })() ||
-  '4.3.5';
+  '4.4.0';
 
 // The docs dropdown should display major.minor only.
 const latestDocsVersionLabel = latestProductVersion.split('.').slice(0, 2).join('.');
@@ -194,15 +194,19 @@ const config = {
           editUrl:
             'https://github.com/croessner/nauthilus-website/tree/main',
           // `lastVersion` must reference an existing docs snapshot id from `versions.json`.
-          // The latest snapshot on disk is `4.3`; the navbar badge reflects the full product release, for example `4.3.0`.
-          lastVersion: '4.3',
+          // The latest snapshot on disk is `4.4`; the navbar badge reflects the full product release, for example `4.4.0`.
+          lastVersion: '4.4',
           versions: {
             current: {
               label: 'Next',
               banner: 'unreleased',
             },
-            '4.3': {
+            '4.4': {
               label: latestDocsVersionLabel,
+              banner: 'none',
+            },
+            '4.3': {
+              label: '4.3',
               banner: 'none',
             },
             '4.2': {

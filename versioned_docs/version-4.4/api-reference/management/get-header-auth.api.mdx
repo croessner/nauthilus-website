@@ -1,0 +1,67 @@
+---
+id: get-header-auth
+title: "Authenticate using configured HTTP request headers."
+description: "Reads credentials and connection metadata from configured request headers. The default header names are documented as parameters; they can be changed through the Nauthilus runtime configuration."
+sidebar_label: "Authenticate using configured HTTP request headers."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Authenticate using configured HTTP request headers."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/auth/header"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Reads credentials and connection metadata from configured request headers. The default header names are documented as parameters; they can be changed through the Nauthilus runtime configuration.
+
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-header-auth.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-header-auth.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-header-auth.StatusCodes.json")}
+>
+
+</StatusCodes>

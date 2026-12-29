@@ -1,0 +1,1 @@
+{"schema":{"type":"object","required":["status","deleted"],"properties":{"status":{"type":"string","enum":["ok"]},"deleted":{"type":"integer","minimum":0}},"title":"WebAuthnDeviceDeletion"},"schemaType":"response"}

@@ -1,0 +1,31 @@
+---
+id: samlserviceproviderlist
+title: "SAMLServiceProviderList"
+description: ""
+sidebar_label: "SAMLServiceProviderList"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"service_providers":[{"entity_id":"string","name":"string","acs_url":"string","slo_url":"string","slo_back_channel_url":"string","logout_redirect_uri":"string","cert":"string","authn_requests_signed":true,"logout_requests_signed":true,"logout_responses_signed":true,"allowed_attributes":["string"],"require_mfa":["string"],"supported_mfa":["string"],"required_mfa_level":0,"source":"file","created_at":"2024-07-29T15:51:28.071Z","revision":0,"dry_run":true}],"next":"string"}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"SAMLServiceProviderList"}
+>
+</Heading>
+
+
+
+
+
+<Schema
+  {...require("./samlserviceproviderlist.Schema.json")}
+>
+
+</Schema>

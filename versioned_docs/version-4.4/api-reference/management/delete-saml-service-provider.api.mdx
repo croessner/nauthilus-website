@@ -1,0 +1,66 @@
+---
+id: delete-saml-service-provider
+title: "Delete a managed SAML service provider."
+description: "Needs nauthilus:config_write or nauthilus:admin. The service provider stops serving logins and logouts on every instance as soon as the change arrives there. Its entity ID stays unusable for the grace period of identity.saml.managed_service_providers.deletion_grace_period. If-Match is required, as for a replace."
+sidebar_label: "Delete a managed SAML service provider."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "delete api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a managed SAML service provider."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/api/v1/identity/saml/service-provider"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. The service provider stops serving logins and logouts on every instance as soon as the change arrives there. Its entity ID stays unusable for the grace period of identity.saml.managed_service_providers.deletion_grace_period. If-Match is required, as for a replace.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./delete-saml-service-provider.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./delete-saml-service-provider.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./delete-saml-service-provider.StatusCodes.json")}
+>
+
+</StatusCodes>

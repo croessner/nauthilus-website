@@ -150,7 +150,9 @@ Selected OIDC keys that are easy to miss:
 | `identity.oidc.clients[].allow_backchannel_introspection` | `false` | Lets a static confidential client introspect other clients' `nauthilus:backchannel` service tokens. See [Token Introspection Authorization](oidc.md#token-introspection-authorization). |
 | `identity.oidc.clients[].token_introspection.resources` | `[]` | RFC 8707 resource indicators owned by a static confidential resource-server client. See [Resource Servers and Resource Indicators](oidc.md#resource-servers-and-resource-indicators). |
 | `identity.oidc.clients[].token_introspection.clients` | `[]` | Static clients whose plain user access tokens the resource server may introspect and which may request its resources. |
-| `identity.oidc.clients[].token_introspection.dynamic_client_profiles` | `[]` | Dynamic client registration profiles (`mail-client-v1`) treated like `clients`. |
+| `identity.oidc.clients[].token_introspection.dynamic_client_profiles` | `[]` | Dynamic client registration profiles (`mail-client-v1`, `open-client-v1`) treated like `clients`. |
+| `identity.oidc.clients[].token_introspection.reads` | `[]` | Resources of other clients whose user access tokens this client may introspect as well. Since 4.4.0. |
+| `identity.oidc.clients[].token_introspection.published` | `[]` | Own resources that the provider metadata names in `protected_resources`. Since 4.4.0. |
 | `identity.oidc.dynamic_client_registration.access_token_type` | `opaque` | `opaque` or `jwt` access tokens for dynamic clients. |
 | `identity.oidc.dynamic_client_registration.skip_consent` | `false` | Waives the consent page for all dynamic clients; `prompt=consent` still forces it. |
 | `identity.oidc.dynamic_client_registration.delayed_response` | `false` | Delayed login-failure presentation for all dynamic clients, like the per-client option of static clients. |

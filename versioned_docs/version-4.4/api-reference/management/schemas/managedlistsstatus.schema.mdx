@@ -1,0 +1,31 @@
+---
+id: managedlistsstatus
+title: "ManagedListsStatus"
+description: "References of the active configuration, in the auth controls and in the policy, to managed lists that do not exist. Absent when managed lists are off. A reference to a list of another type is counted by the metric managed_list_unresolved_references_total when a consumer reads it."
+sidebar_label: "ManagedListsStatus"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"missing":0,"missing_references":[{"reference":"string","list":"string"}]}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"ManagedListsStatus"}
+>
+</Heading>
+
+
+
+References of the active configuration, in the auth controls and in the policy, to managed lists that do not exist. Absent when managed lists are off. A reference to a list of another type is counted by the metric managed_list_unresolved_references_total when a consumer reads it.
+
+<Schema
+  {...require("./managedlistsstatus.Schema.json")}
+>
+
+</Schema>

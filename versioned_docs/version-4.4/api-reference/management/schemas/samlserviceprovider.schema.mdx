@@ -1,0 +1,31 @@
+---
+id: samlserviceprovider
+title: "SAMLServiceProvider"
+description: "A service provider as the API shows it. One of the configuration file carries entity_id and source alone."
+sidebar_label: "SAMLServiceProvider"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"entity_id":"string","name":"string","acs_url":"string","slo_url":"string","slo_back_channel_url":"string","logout_redirect_uri":"string","cert":"string","authn_requests_signed":true,"logout_requests_signed":true,"logout_responses_signed":true,"allowed_attributes":["string"],"require_mfa":["string"],"supported_mfa":["string"],"required_mfa_level":0,"source":"file","created_at":"2024-07-29T15:51:28.071Z","revision":0,"dry_run":true}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"SAMLServiceProvider"}
+>
+</Heading>
+
+
+
+A service provider as the API shows it. One of the configuration file carries entity_id and source alone.
+
+<Schema
+  {...require("./samlserviceprovider.Schema.json")}
+>
+
+</Schema>

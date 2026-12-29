@@ -1,0 +1,66 @@
+---
+id: delete-oidc-client
+title: "Delete a managed OIDC client."
+description: "Needs nauthilus:config_write or nauthilus:admin. The client stops resolving on every instance as soon as the change arrives there, which ends its tokens, refresh tokens and remembered consent: nothing that was issued to it is accepted again, also not for a later client with the same identifier. That identifier stays unusable for the grace period of identity.oidc.managed_clients.deletion_grace_period. If-Match is required, as for a replace."
+sidebar_label: "Delete a managed OIDC client."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "delete api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Delete a managed OIDC client."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/api/v1/identity/oidc/clients/{client_id}"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. The client stops resolving on every instance as soon as the change arrives there, which ends its tokens, refresh tokens and remembered consent: nothing that was issued to it is accepted again, also not for a later client with the same identifier. That identifier stays unusable for the grace period of identity.oidc.managed_clients.deletion_grace_period. If-Match is required, as for a replace.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./delete-oidc-client.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./delete-oidc-client.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./delete-oidc-client.StatusCodes.json")}
+>
+
+</StatusCodes>

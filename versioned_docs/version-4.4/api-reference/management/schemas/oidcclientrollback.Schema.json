@@ -1,0 +1,1 @@
+{"schema":{"type":"object","additionalProperties":false,"required":["revision"],"properties":{"revision":{"type":"integer","format":"int64","minimum":1,"description":"The revision of the version to restore, from the history of the client."}},"title":"OIDCClientRollback"},"schemaType":"response"}

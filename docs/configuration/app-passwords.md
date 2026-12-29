@@ -93,6 +93,32 @@ management, `app_password_read` and `app_password_write` in `allowed_operations`
 Upgrade the authority first, then change the edge configuration, then upgrade the edges. Create app passwords only after
 every edge runs 4.3.5, because an older edge caches them like normal passwords.
 
+## Several protocols in one check
+
+Since 4.4.0, a proxy in front of several products can ask with one password for all of them. It names the protocols of
+the other products in `further_protocols`, at most eight, next to `protocol`. The check succeeds if the password is good
+for at least one of them, and `accepted_protocols` lists which ones. This works for the main password as well.
+
+```bash
+curl https://auth.example.org/api/v1/auth/json \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"username": "alice@example.org", "password": "…", "protocol": "jmap", "further_protocols": ["caldav", "carddav"]}'
+```
+
+- The first named protocol for which the password is good decides the login. Brute-force protection, policy and history
+  see one attempt with that protocol. Name every protocol of the products in the brute-force settings.
+- A further protocol is accepted only if it finds the same account with the same unique user ID. A backend without that
+  ID never yields more than one accepted protocol.
+- A policy rule that refuses a further protocol only at the authentication is not asked. Refuse a protocol for an
+  account through its search, or through a rule that also holds for lookups.
+- `no_store` tells the caller not to keep a successful answer. It is set for app passwords, because they can be revoked
+  at any time.
+- Every named protocol costs one more lookup, and one more search for an app password. A lookup that fails for the
+  moment makes the whole check a temporary failure.
+
+An edge with the `remote` backend cannot look up app passwords for several protocols; there they work for the first
+named protocol only. Ask the authority directly instead.
+
 ## Self-service
 
 The page `/mfa/app-passwords` is linked from the self-service portal. Users name the device, choose the areas and may set

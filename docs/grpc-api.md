@@ -163,6 +163,9 @@ service AuthService {
 
 `Authenticate` mirrors the JSON and CBOR auth request model. `username` and `password` are required for normal password authentication. Optional request fields carry the same protocol, client, TLS, OIDC, and login-attempt metadata as the REST request fields.
 
+Since 4.4.0, `further_protocols` asks in the same check which other protocols the password is good for. See
+[Several protocols in one check](configuration/app-passwords.md#several-protocols-in-one-check).
+
 Authentication failures return `decision=AUTH_DECISION_FAIL` with `ok=false`. Temporary backend or policy failures return `decision=AUTH_DECISION_TEMPFAIL`. Unexpected server errors are reported as gRPC transport errors.
 
 ### LookupIdentity
@@ -199,6 +202,8 @@ message AuthResponse {
   string display_name_field = 13;
   repeated string groups = 14;
   repeated string group_dns = 15;
+  repeated string accepted_protocols = 16;
+  bool no_store = 17;
 }
 ```
 

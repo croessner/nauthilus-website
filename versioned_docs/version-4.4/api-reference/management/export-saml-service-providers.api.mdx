@@ -1,0 +1,66 @@
+---
+id: export-saml-service-providers
+title: "Export the managed SAML service providers of a tenant as a document."
+description: "Needs nauthilus:config_write or nauthilus:admin, like the export of managed clients. The body is the document and nothing else: the managed service providers in the order of their record identifiers, in the syntax of the configuration file (identity.saml.service_providers), so that it can be stored, compared or imported again. Service providers of the configuration file and deleted ones are no part of it. Every export writes an audit line that names the caller. min_revision makes it wait for a write another instance answered."
+sidebar_label: "Export the managed SAML service providers of a tenant as a document."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Export the managed SAML service providers of a tenant as a document."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/identity/saml/service-providers-export"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin, like the export of managed clients. The body is the document and nothing else: the managed service providers in the order of their record identifiers, in the syntax of the configuration file (identity.saml.service_providers), so that it can be stored, compared or imported again. Service providers of the configuration file and deleted ones are no part of it. Every export writes an audit line that names the caller. min_revision makes it wait for a write another instance answered.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./export-saml-service-providers.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./export-saml-service-providers.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./export-saml-service-providers.StatusCodes.json")}
+>
+
+</StatusCodes>

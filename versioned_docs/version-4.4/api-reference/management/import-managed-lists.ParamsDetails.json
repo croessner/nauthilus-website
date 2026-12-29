@@ -1,0 +1,1 @@
+{"parameters":[{"name":"dry_run","in":"query","required":false,"schema":{"type":"boolean","default":false},"description":"Checks the request with every rule and stores nothing."},{"name":"prune","in":"query","required":false,"schema":{"type":"boolean","default":false},"description":"Deletes the lists the document does not name. With an empty list that is every list."}]}

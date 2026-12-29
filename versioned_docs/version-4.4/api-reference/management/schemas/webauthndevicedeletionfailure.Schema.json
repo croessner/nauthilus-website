@@ -1,0 +1,1 @@
+{"schema":{"type":"object","required":["error"],"properties":{"error":{"type":"string"},"deleted":{"type":"integer","minimum":0,"description":"Devices removed before the failure; absent when the identity or its backend could not be admitted."}},"title":"WebAuthnDeviceDeletionFailure"},"schemaType":"response"}

@@ -1,0 +1,31 @@
+---
+id: managedlistversion
+title: "ManagedListVersion"
+description: "One version of a managed list: when it was stored, by whom and by which operation, and the list it stored. The version of a deletion carries no settings."
+sidebar_label: "ManagedListVersion"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"revision":0,"time":"2024-07-29T15:51:28.071Z","actor":"string","operation":"create","deleted":true,"settings":{"name":"string","type":"strings","description":"string","elements":["string"]}}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"ManagedListVersion"}
+>
+</Heading>
+
+
+
+One version of a managed list: when it was stored, by whom and by which operation, and the list it stored. The version of a deletion carries no settings.
+
+<Schema
+  {...require("./managedlistversion.Schema.json")}
+>
+
+</Schema>

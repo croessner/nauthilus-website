@@ -1,0 +1,66 @@
+---
+id: replace-managed-list
+title: "Replace the elements of a managed list."
+description: "Needs nauthilus:config_write or nauthilus:admin. The body carries the whole list. A body without name takes the one of the path; one that names another list answers 422, and so does another type: delete the list and create it anew to change its type. A body without type keeps the stored one. If-Match is required: the ETag the caller read, or * to replace the list whatever its revision. The elements reach every consumer on every instance as soon as the change arrives there."
+sidebar_label: "Replace the elements of a managed list."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "put api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Replace the elements of a managed list."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"put"}
+  path={"/api/v1/lists/{name}"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. The body carries the whole list. A body without name takes the one of the path; one that names another list answers 422, and so does another type: delete the list and create it anew to change its type. A body without type keeps the stored one. If-Match is required: the ETag the caller read, or * to replace the list whatever its revision. The elements reach every consumer on every instance as soon as the change arrives there.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./replace-managed-list.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./replace-managed-list.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./replace-managed-list.StatusCodes.json")}
+>
+
+</StatusCodes>

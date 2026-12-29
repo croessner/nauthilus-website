@@ -69,6 +69,11 @@ If the translation key is missing, Nauthilus returns the configured policy fallb
 
 `username` is required. `password` is required for normal authentication requests, but may be omitted when `mode=no-auth` or `mode=list-accounts` is used.
 
+Since 4.4.0, `further_protocols` may list up to eight more protocols that the same check covers. The answer then has two
+more fields: `accepted_protocols` with the protocols the password is good for, and `no_store`, which tells the caller not
+to keep the answer. See [Several protocols in one check](configuration/app-passwords.md#several-protocols-in-one-check).
+Earlier releases refuse the request field.
+
 CBOR uses the same field names as JSON. The server decodes CBOR with a strict shared policy:
 
 - maximum request body size is 1 MiB;

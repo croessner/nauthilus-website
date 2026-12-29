@@ -5,7 +5,7 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
-    "build": "npm run openapi:generate && docusaurus build",
+    "build": "npm run openapi:generate && NODE_OPTIONS=--max-old-space-size=12288 docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

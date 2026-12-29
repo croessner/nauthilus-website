@@ -21,6 +21,9 @@ machine-to-machine clients, claimed HTTPS redirects, custom URI schemes, or arbi
 
 :::
 
+Since 4.4.0, the profile `open-client-v1` admits any native mail, calendar or contacts program. Everything on this page
+describes `mail-client-v1` unless it says otherwise; the other profile has [its own section](#open-profile-for-any-program).
+
 ## Security Model
 
 The registration endpoint is anonymous, but clients cannot choose credentials or broaden their own privileges. The
@@ -189,7 +192,8 @@ secret-safe configuration inspection.
 | Field | Default | Operator contract |
 | --- | --- | --- |
 | `enabled` | `false` | Adds the registration route and discovery metadata when true. |
-| `profile` | `mail-client-v1` | Fixed; other profile names are rejected. |
+| `profile` | `mail-client-v1` | The rules of new registrations: `mail-client-v1` or, since 4.4.0, `open-client-v1`. |
+| `accepted_profiles` | `[]` | Since 4.4.0. Further profiles whose registered clients stay valid. A client keeps the rules it was registered under. |
 | `profile_version` | `1` | Fixed; other versions are rejected. |
 | `required_scopes` | none | Must be non-empty and contain `openid`; `offline_access` cannot be required. Required scopes are added to every registration. |
 | `optional_scopes` | none | Additional scopes a client may request. No value may duplicate a required scope. |
@@ -202,7 +206,7 @@ secret-safe configuration inspection.
 | `supported_mfa` | `[]` | MFA methods dynamic clients may use for challenges and enrollment. Empty permits all available methods. |
 | `required_mfa_level` | `0` | Minimum fresh MFA assurance required during browser authorization. Must be reachable through the methods allowed by `supported_mfa` under the global MFA policy. |
 | `access_token_type` | `opaque` | `opaque` or `jwt`. Other values are rejected. |
-| `access_token_lifetime` | `15m` | Must be positive and no greater than `15m`. Applies to opaque and JWT access tokens. |
+| `access_token_lifetime` | `15m` | Must be positive and no greater than `15m`; between `10m` and `1h` while `open-client-v1` is accepted. Applies to opaque and JWT access tokens. |
 | `refresh_token_lifetime` | `720h` | Used when refresh is enabled; must be positive and no greater than `720h`. |
 | `default_scopes` | `[]` | Scopes registered when a client omits both `scope` and `grant_types`. Each must be in `required_scopes` or `optional_scopes`; the list may not be longer than `limits.scopes`. |
 | `implied_scopes` | `[]` | Scopes added to every authorization of a dynamic client, but only if the client registered them. Each must be in `required_scopes` or `optional_scopes`; `offline_access` cannot be implied. |
@@ -717,6 +721,49 @@ material.
 | Existing client stops working after config change | Current policy removed scope/refresh support, raised MFA, shortened lifetime, or disabled DCR. | Treat the change as intentional narrowing or restore the previous validated policy. |
 | Refresh replay invalidates the family | The client retried an already consumed token, often due to concurrent refreshes. | Serialize refresh operations and persist the replacement token atomically. |
 | Single-session delete leaves refresh capability | The single route deletes one access-token session only. | Use the all-sessions delete route for complete user-wide access and refresh revocation. |
+
+## Open Profile for Any Program
+
+`open-client-v1` (since 4.4.0) follows draft-ietf-mailmaint-oauth-public-08. The draft lets a native program sign in at
+any mail, calendar or contacts service without an arrangement beforehand. The profile is never the default.
+
+```yaml
+identity:
+  oidc:
+    dynamic_client_registration:
+      enabled: true
+      profile: open-client-v1
+      accepted_profiles: [mail-client-v1]
+      required_scopes: [openid]           # only needed while mail-client-v1 is accepted
+      optional_scopes: [offline_access, "urn:ietf:params:oauth:scope:mail"]
+      allow_refresh_tokens: true
+      access_token_lifetime: 1h
+```
+
+Scopes that Nauthilus does not know by itself have to be defined in `custom_scopes`.
+
+- **Registration.** A program has to send its name, redirect URIs, scopes, `token_endpoint_auth_method: none`, both grant
+  types and the response type `code`. Addresses of the program, its logo and its policies must use HTTPS. Scopes that the
+  profile does not offer are left out; at least one offered scope must remain.
+- **Redirects.** Literal loopback addresses with a path and without a port, or a private scheme that contains a period,
+  for example `com.example.app:/callback`. HTTPS redirects are refused.
+- **Consent.** Always asked; `skip_consent: true` is refused. The page shows the name and the addresses that the program
+  registered, says that nobody has verified them, and never loads the logo.
+- **Tokens.** Access tokens are opaque. Every renewal gives a new refresh token. A program that never received the answer
+  may repeat its request with the old token for at most seven days, until it uses the new one. After that, the old token
+  ends the whole login with all its access tokens.
+- **Unknown clients.** The token endpoint answers `400 invalid_client`, so the program registers again.
+- **Ending a login.** Deleting one of its sessions in the session management ends the whole login.
+
+The configuration check also requires `allow_refresh_tokens: true`, `lifecycle.unused_ttl` of at least `1h`, and
+`lifecycle.inactivity_ttl` not shorter than `refresh_token_lifetime`.
+
+Differences from the draft: a registration ends after `lifecycle.maximum_ttl` (at most one year), an unused login ends
+after `refresh_token_lifetime` (at most 30 days), and there is no revocation endpoint, which the draft leaves optional.
+
+:::warning Way back
+Nauthilus 4.3 does not know the profile and refuses to start with it. Do not go back to 4.3 while its clients are in use.
+:::
 
 ## Deliberate Non-Goals
 

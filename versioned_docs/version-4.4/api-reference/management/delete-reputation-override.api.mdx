@@ -1,0 +1,64 @@
+---
+id: delete-reputation-override
+title: "Remove one selected operator override revision."
+description: "Optional native reputation management endpoint. Requires a backchannel access token with nauthilus:admin, even when additional hook scopes are configured. Subjects are accepted only in the JSON body; enumeration and query parameters are prohibited. Actor identity is host-derived and cannot be supplied in the body. Reads use primary Redis and conservative active/previous key merging. Override changes target one named slot; they do not erase other slots or learned evidence. The latest per-slot operator receipt is retained for 90 days; this is not a complete audit history."
+sidebar_label: "Remove one selected operator override revision."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "delete api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Remove one selected operator override revision."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/api/v1/custom/reputation/override"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Optional native reputation management endpoint. Requires a backchannel access token with nauthilus:admin, even when additional hook scopes are configured. Subjects are accepted only in the JSON body; enumeration and query parameters are prohibited. Actor identity is host-derived and cannot be supplied in the body. Reads use primary Redis and conservative active/previous key merging. Override changes target one named slot; they do not erase other slots or learned evidence. The latest per-slot operator receipt is retained for 90 days; this is not a complete audit history.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./delete-reputation-override.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./delete-reputation-override.StatusCodes.json")}
+>
+
+</StatusCodes>

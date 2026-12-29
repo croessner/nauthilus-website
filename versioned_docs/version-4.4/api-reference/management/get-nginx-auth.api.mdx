@@ -1,0 +1,67 @@
+---
+id: get-nginx-auth
+title: "Authenticate an NGINX auth_http request."
+description: "Reads NGINX mail auth_http-compatible headers and returns the decision through Auth-* response headers. NGINX mode intentionally returns HTTP 200 for authentication failures and communicates the result via Auth-Status."
+sidebar_label: "Authenticate an NGINX auth_http request."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Authenticate an NGINX auth_http request."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/auth/nginx"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Reads NGINX mail auth_http-compatible headers and returns the decision through Auth-* response headers. NGINX mode intentionally returns HTTP 200 for authentication failures and communicates the result via Auth-Status.
+
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-nginx-auth.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-nginx-auth.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-nginx-auth.StatusCodes.json")}
+>
+
+</StatusCodes>

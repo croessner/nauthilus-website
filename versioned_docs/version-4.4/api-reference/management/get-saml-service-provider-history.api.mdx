@@ -1,0 +1,66 @@
+---
+id: get-saml-service-provider-history
+title: "List the versions the store keeps of a managed SAML service provider."
+description: "Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Every write of a managed service provider stores a version in the same transaction: the store keeps the newest 20. A deleted service provider keeps its history until its entity ID is free again. The history is read from the store, so the instance needs to reach it."
+sidebar_label: "List the versions the store keeps of a managed SAML service provider."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List the versions the store keeps of a managed SAML service provider."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/v1/identity/saml/service-provider/history"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_read, nauthilus:config_write, or nauthilus:admin. Every write of a managed service provider stores a version in the same transaction: the store keeps the newest 20. A deleted service provider keeps its history until its entity ID is free again. The history is read from the store, so the instance needs to reach it.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-saml-service-provider-history.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-saml-service-provider-history.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-saml-service-provider-history.StatusCodes.json")}
+>
+
+</StatusCodes>

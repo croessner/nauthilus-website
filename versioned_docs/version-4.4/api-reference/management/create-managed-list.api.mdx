@@ -1,0 +1,66 @@
+---
+id: create-managed-list
+title: "Create a managed list."
+description: "Needs nauthilus:config_write or nauthilus:admin. The list is named by name; the name of a list that was deleted less than the grace period ago answers 409 (free_at tells when it is free). The elements are stored in canonical form: a network as its masked prefix, an address in its standard form, a domain in lower case without a final dot. Two spellings of one element answer 422. The body may hold up to 1 MiB; the store refuses a record above its own limit. dry_run=true checks the list and stores nothing."
+sidebar_label: "Create a managed list."
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "post api-method"
+info_path: docs/api-reference/management/nauthilus-management-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Create a managed list."}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/v1/lists"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Needs nauthilus:config_write or nauthilus:admin. The list is named by name; the name of a list that was deleted less than the grace period ago answers 409 (free_at tells when it is free). The elements are stored in canonical form: a network as its masked prefix, an address in its standard form, a domain in lower case without a final dot. Two spellings of one element answer 422. The body may hold up to 1 MiB; the store refuses a record above its own limit. dry_run=true checks the list and stores nothing.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./create-managed-list.ParamsDetails.json")}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./create-managed-list.RequestSchema.json")}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  {...require("./create-managed-list.StatusCodes.json")}
+>
+
+</StatusCodes>

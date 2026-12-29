@@ -37,7 +37,7 @@ Since 4.3.3, Go can build a released version without a checkout:
 GOEXPERIMENT=runtimesecret go install github.com/croessner/nauthilus/v4/server@latest
 ```
 
-For a reproducible build, name the version instead of `latest`, for example `@v4.3.4`. Releases before 4.3.3 cannot be
+For a reproducible build, name the version instead of `latest`, for example `@v4.3.5`. Releases before 4.3.3 cannot be
 installed this way.
 
 - **Binary name.** Go names the binary after its directory, so it is called `server` and lands in
@@ -63,7 +63,7 @@ you intend to deploy:
 
 ```bash
 git fetch --tags
-git checkout v4.3.4
+git checkout v4.3.5
 ```
 
 For another release, replace the tag with the exact published version you intend to build.

@@ -101,6 +101,8 @@ identity:
       - nauthilus:mfa_write
       - nauthilus:webauthn_read
       - nauthilus:webauthn_write
+      - nauthilus:app_password_read
+      - nauthilus:app_password_write
       - nauthilus:attribute_read
     clients:
       - name: "Edge service principal"
@@ -121,6 +123,8 @@ identity:
           - nauthilus:mfa_write
           - nauthilus:webauthn_read
           - nauthilus:webauthn_write
+          - nauthilus:app_password_read
+          - nauthilus:app_password_write
           - nauthilus:attribute_read
 ```
 
@@ -215,6 +219,8 @@ runtime:
                 - nauthilus:mfa_write
                 - nauthilus:webauthn_read
                 - nauthilus:webauthn_write
+                - nauthilus:app_password_read
+                - nauthilus:app_password_write
                 - nauthilus:attribute_read
               token_cache:
                 backend: "redis"
@@ -316,6 +322,8 @@ auth:
           - mfa_write
           - webauthn_read
           - webauthn_write
+          - app_password_read
+          - app_password_write
           - attribute_read
 ```
 
@@ -335,6 +343,8 @@ The authority checks OAuth scopes independently from the edge `allowed_operation
 | `nauthilus:mfa_write` | Register/delete TOTP and recovery codes |
 | `nauthilus:webauthn_read` | Read WebAuthn public credentials |
 | `nauthilus:webauthn_write` | Save, update, or delete WebAuthn credentials |
+| `nauthilus:app_password_read` | List app passwords |
+| `nauthilus:app_password_write` | Create or delete app passwords |
 | `nauthilus:attribute_read` | Read identity attributes for OIDC/SAML claims |
 
 Grant only the scopes the edge actually needs.

@@ -201,6 +201,8 @@ runtime:
                 - "nauthilus:mfa_write"
                 - "nauthilus:webauthn_read"
                 - "nauthilus:webauthn_write"
+                - "nauthilus:app_password_read"
+                - "nauthilus:app_password_write"
                 - "nauthilus:attribute_read"
               static_token_file: ""
               static_token_emergency_mode: false
@@ -500,6 +502,8 @@ auth:
           - "mfa_write"
           - "webauthn_read"
           - "webauthn_write"
+          - "app_password_read"
+          - "app_password_write"
           - "attribute_read"
 
   controls:
@@ -994,6 +998,8 @@ runtime:
                 - "nauthilus:mfa_write"
                 - "nauthilus:webauthn_read"
                 - "nauthilus:webauthn_write"
+                - "nauthilus:app_password_read"
+                - "nauthilus:app_password_write"
                 - "nauthilus:attribute_read"
               token_cache:
                 backend: "redis"
@@ -1024,6 +1030,8 @@ auth:
           - "mfa_write"
           - "webauthn_read"
           - "webauthn_write"
+          - "app_password_read"
+          - "app_password_write"
           - "attribute_read"
 ```
 

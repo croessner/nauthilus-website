@@ -396,6 +396,8 @@ When caller auth uses OIDC bearer tokens or scoped Basic credentials, the author
 | `nauthilus:mfa_write` | `BeginTOTPRegistration`, `FinishTOTPRegistration`, `DeleteTOTP`, `GenerateRecoveryCodes`, `UseRecoveryCode`, `DeleteRecoveryCodes` |
 | `nauthilus:webauthn_read` | `GetWebAuthnCredentials`, WebAuthn credentials included in `GetMFAState` |
 | `nauthilus:webauthn_write` | `SaveWebAuthnCredential`, `UpdateWebAuthnCredential`, `DeleteWebAuthnCredential` |
+| `nauthilus:app_password_read` | `ListAppPasswords` |
+| `nauthilus:app_password_write` | `AddAppPassword`, `DeleteAppPasswords` |
 | `nauthilus:attribute_read` | Attribute release through `ResolveUser` |
 
 Scope requirements are cumulative. The authority checks every scope required for an RPC, so listing an RPC in more than one row means AND semantics, not alternatives. In particular, `IdentityBackendService.UseRecoveryCode` requires both `nauthilus:mfa_verify` and `nauthilus:mfa_write`: it verifies the submitted code and consumes persistent recovery-code state. A caller holding only one of these scopes is denied with `PERMISSION_DENIED` and `missing required scope: ...`.

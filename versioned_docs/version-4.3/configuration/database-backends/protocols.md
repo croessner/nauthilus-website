@@ -38,6 +38,11 @@ auth:
             - "userPassword"
 ```
 
+`mapping.account_field` is required and names the attribute with the account name. `mapping.unique_user_id_field` is
+optional and names the attribute with an ID that never changes. Nauthilus passes both names on to the client, see
+[Account and unique user ID](../../rest-api.md#account-and-unique-user-id). List both attributes under
+`attribute` as well. Choose the ID attribute with care: when you change it later, clients see different users.
+
 ## Lua Example
 
 ```yaml

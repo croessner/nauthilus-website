@@ -106,14 +106,35 @@ Successful authentication returns the same logical response object as the JSON e
 ```json
 {
   "ok": true,
-  "account_field": "uid",
-  "totp_secret_field": "totp_secret",
+  "account_field": "mail",
+  "unique_user_id_field": "uid",
+  "totp_secret_field": "",
   "backend": 1,
   "attributes": {
-    "uid": ["alice@example.test"]
+    "mail": ["alice@example.test"],
+    "uid": ["5f0c2a"]
   }
 }
 ```
+
+### Account and unique user ID
+
+Two fields name attributes instead of repeating their values:
+
+- `account_field` names the attribute that holds the account name.
+- `unique_user_id_field` (since v4.3.4) names the attribute that holds the unique user ID, a value that stays the same
+  when the account is renamed. It is absent when the backend names no such attribute.
+
+The values are in `attributes` under these names. Handle a user who has no value for the unique user ID.
+
+An LDAP backend takes the name from `unique_user_id_field` in the
+[protocol mapping](configuration/database-backends/protocols.md), and the attribute must also be listed under
+`attribute`. Lua and plugin backends set it in their result. The header interface `/api/v1/auth/header` sends the name
+in `X-Nauthilus-Unique-User-ID-Field` and the values in `X-Nauthilus-<attribute>`. gRPC has the field
+[`unique_user_id_field`](grpc-api.md#authresponse).
+
+A cached login keeps the name it was stored with. After you change the setting, flush the cache of the affected users or
+wait until the entries expire.
 
 Authentication denials are domain decisions, not decoder failures. They keep the normal auth-failure status code, set
 `Auth-Status` to the rendered status message, and return a CBOR `null` body.

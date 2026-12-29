@@ -194,8 +194,16 @@ message AuthResponse {
   string status_message = 8;
   string error = 9;
   nauthilus.common.v1.BackendRef backend_ref = 10;
+  string totp_recovery_field = 11;
+  string unique_user_id_field = 12;
+  string display_name_field = 13;
+  repeated string groups = 14;
+  repeated string group_dns = 15;
 }
 ```
+
+`account_field`, `unique_user_id_field` and `display_name_field` name attributes; the values are in `attributes`. A name is
+empty when the backend sets none. See [Account and unique user ID](rest-api.md#account-and-unique-user-id).
 
 `backend_ref` is present when the authority wants the caller to continue later operations against the same authority-side backend selection. The edge stores it as an opaque handle and sends it back for MFA, WebAuthn, and identity follow-up operations.
 

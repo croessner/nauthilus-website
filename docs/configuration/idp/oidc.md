@@ -832,6 +832,8 @@ The reserved `nauthilus:*` scopes are used for backchannel administration, autho
 | `nauthilus:mfa_write` | Register, update, or delete TOTP and recovery-code state. |
 | `nauthilus:webauthn_read` | Read public WebAuthn credential descriptors. |
 | `nauthilus:webauthn_write` | Save, update, or delete WebAuthn credentials. |
+| `nauthilus:app_password_read` | List app passwords. |
+| `nauthilus:app_password_write` | Create or delete app passwords. |
 | `nauthilus:attribute_read` | Release identity attributes to a trusted authority caller. |
 | `nauthilus:history_read` | Read-only support history of a named subject (support projection). |
 | `nauthilus:history_detail` | Support history with the detail projection; implies `nauthilus:history_read`. |

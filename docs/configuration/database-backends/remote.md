@@ -34,6 +34,8 @@ auth:
           - mfa_write
           - webauthn_read
           - webauthn_write
+          - app_password_read
+          - app_password_write
           - attribute_read
 ```
 
@@ -79,6 +81,8 @@ auth:
 | `mfa_write` | Create/delete TOTP state and create/delete recovery codes. |
 | `webauthn_read` | Read WebAuthn public credential descriptors. |
 | `webauthn_write` | Save, update, or delete WebAuthn credentials. |
+| `app_password_read` | List app passwords. |
+| `app_password_write` | Create or delete app passwords. |
 | `attribute_read` | Read requested identity attributes for OIDC or SAML claim materialization. |
 
 The edge enforces `allowed_operations` before calling the authority. The authority still enforces caller authentication, scopes, mTLS identity, backend-reference validity, and operation permissions independently. Do not treat `allowed_operations` as the only security boundary.

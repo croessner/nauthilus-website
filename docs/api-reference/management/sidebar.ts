@@ -403,6 +403,31 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "/api/v1/app-passwords",
+      collapsed: true,
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/management/list-app-passwords",
+          label: "List the app passwords of one account.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/create-app-password",
+          label: "Create an app password for one account.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/delete-app-passwords",
+          label: "Delete one app password of an account, or all of them.",
+          className: "api-method delete",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "/api/v1/policy/decisions",
       collapsed: true,
       items: [
@@ -1500,6 +1525,48 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/management/schemas/webauthndevicedeletionfailure",
           label: "WebAuthnDeviceDeletionFailure",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/apppasswordaccountrequest",
+          label: "AppPasswordAccountRequest",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/apppasswordcreaterequest",
+          label: "AppPasswordCreateRequest",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/apppassworddeleterequest",
+          label: "AppPasswordDeleteRequest",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/apppassword",
+          label: "AppPassword",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/apppasswordlist",
+          label: "AppPasswordList",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/apppasswordcreated",
+          label: "AppPasswordCreated",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/management/schemas/apppassworddeletion",
+          label: "AppPasswordDeletion",
           className: "schema",
         },
         {

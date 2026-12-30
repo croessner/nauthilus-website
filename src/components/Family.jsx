@@ -16,6 +16,10 @@ const projects = [
     text: 'Stores the mail directly in Ceph and serves it over IMAP, JMAP and POP3, sorted by each user’s Sieve filters.',
   },
   {
+    name: 'SyncBinder', job: 'Calendars & contacts', image: 'syncbinder-mark.svg', width: 56, href: 'https://syncbinder.de/', label: 'syncbinder.de',
+    text: 'Keeps calendars, tasks and address books for every device over CalDAV, CardDAV and JMAP, with sharing and invitations.',
+  },
+  {
     name: 'JMapper Mail', job: 'Mail app', image: 'app-icon-light.webp', width: 56, href: 'https://jmapper.de/', label: 'jmapper.de',
     text: 'The native app for iPhone, iPad and Mac. It speaks JMAP and signs in with OpenID Connect.',
   },
@@ -43,19 +47,20 @@ export default function Family() {
       <div className="container">
         <div className={styles.intro}>
           <p className={styles.eyebrow}>The family</p>
-          <Heading as="h2">Each does one job. <span>Together they are a mail system.</span></Heading>
+          <Heading as="h2">Each does one job. <span>Together they carry mail and calendars.</span></Heading>
           <p>
-            A message arrives at SwitchPost and is stored by ShardPost. Nauthilus checks who may sign in, and JMapper
-            Mail puts the inbox on the screen.
+            A message arrives at SwitchPost and is stored by ShardPost. SyncBinder keeps the calendars and contacts.
+            Nauthilus checks who may sign in, and JMapper Mail puts the inbox on the screen.
           </p>
         </div>
         <div className={styles.grid}>
           {projects.map((project) => <Project key={project.name} {...project}/>)}
         </div>
         <p className={styles.note}>
-          All four come from Rößner Network Solutions and speak open protocols. Use them together, or combine each one
+          All five come from Rößner Network Solutions and speak open protocols. Use them together, or combine each one
           with the software you already run.{' '}
-          <Link to="/docs/guides/switchpost-shardpost">Connect SwitchPost and ShardPost to Nauthilus →</Link>
+          <Link to="/docs/guides/switchpost-shardpost">Connect SwitchPost and ShardPost →</Link>{' '}
+          <Link to="/docs/guides/syncbinder">Connect SyncBinder →</Link>
         </p>
       </div>
     </section>

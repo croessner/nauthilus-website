@@ -3,7 +3,9 @@
 .eyebrow { margin-bottom: .6rem; color: #8cc63e; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .intro h2 { color: white; font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
 .intro h2 span { color: #a5dc58; }
-.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+.card { grid-column: span 2; }
+.card:nth-child(n+4) { grid-column: span 3; }
 .card { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid rgba(169, 183, 204, .18); border-radius: 16px; color: #bfcee0; background: rgba(9, 29, 52, .84); transition: border-color .2s ease; }
 a.card:hover { color: #bfcee0; text-decoration: none; border-color: rgba(140, 198, 62, .6); }
 .current { border-color: rgba(111, 208, 195, .5); }
@@ -14,5 +16,5 @@ a.card:hover { color: #bfcee0; text-decoration: none; border-color: rgba(140, 19
 .more { margin-top: auto; color: #b6ec77; font-weight: 600; font-size: .95rem; }
 .note { max-width: 46rem; margin: 2rem auto 0; text-align: center; }
 .note a { color: #b6ec77; font-weight: 600; }
-@media (max-width: 996px) { .family { padding: 3.5rem 0; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 996px) { .family { padding: 3.5rem 0; } }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .card, .card:nth-child(n+4) { grid-column: auto; } }

@@ -376,6 +376,7 @@ const config = {
             items: [
               {label: 'SwitchPost', href: 'https://switchpost.de/'},
               {label: 'ShardPost', href: 'https://shardpost.de/'},
+              {label: 'SyncBinder', href: 'https://syncbinder.de/'},
               {label: 'JMapper Mail', href: 'https://jmapper.de/'},
             ],
           },
